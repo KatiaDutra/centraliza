@@ -62,17 +62,29 @@ Cada pessoa vê só o que precisa para trabalhar (privilégio mínimo). Quem gar
 
 ## Capturas de tela
 
-| Início | Atendimentos |
-|---|---|
-| ![Tela inicial com indicadores e atendimentos recentes](screenshots/desktop-inicio.png) | ![Lista de atendimentos com filtros](screenshots/desktop-atendimentos.png) |
+**Página de apresentação**, com o sistema funcionando ao vivo e uma história em cenas que acompanha a rolagem:
 
-| Detalhes do atendimento | Cadastro com validação |
+| Topo, com o painel ao vivo | Cena da integração com o Freguês |
 |---|---|
-| ![Modal com os detalhes e o histórico de um atendimento](screenshots/desktop-detalhes.png) | ![Formulário de cadastro mostrando erros de validação](screenshots/desktop-cadastro.png) |
+| ![Landing escura com o título e um painel de atendimentos chegando ao vivo](screenshots/landing-topo.png) | ![Cena em que um pedido não pago do Freguês entra na lista de atendimentos](screenshots/landing-cena-fregues.png) |
 
-| Tema escuro | Celular: início | Celular: lista | Celular: detalhes |
-|---|---|---|---|
-| ![Tela inicial no tema escuro](screenshots/desktop-tema-escuro.png) | ![Tela inicial no celular](screenshots/celular-inicio.png) | ![Lista em cartões no celular](screenshots/celular-atendimentos.png) | ![Detalhes no celular, tema escuro](screenshots/celular-detalhes-escuro.png) |
+**A aplicação**, logada como administrador:
+
+| Início | Atendimentos, com o selo Freguês |
+|---|---|
+| ![Tela inicial com indicadores, distribuição por status e atendimentos recentes](screenshots/desktop-inicio.png) | ![Lista de atendimentos com filtros e atendimentos vindos do Freguês](screenshots/desktop-atendimentos.png) |
+
+| Atendimento que veio do Freguês | Visão do papel financeiro |
+|---|---|
+| ![Detalhes de um pedido não pago trazido pela ponte com o Freguês](screenshots/desktop-detalhes-fregues.png) | ![Lista mostrando só os atendimentos do Financeiro](screenshots/desktop-papel-financeiro.png) |
+
+| Tela de entrada | Relatórios no tema escuro |
+|---|---|
+| ![Tela de entrada com os quatro papéis da equipe](screenshots/entrar.png) | ![Tela de relatórios no tema escuro](screenshots/desktop-tema-escuro.png) |
+
+| Celular: apresentação | Celular: demonstração | Celular: lista |
+|---|---|---|
+| ![Página de apresentação no celular](screenshots/celular-landing.png) | ![Tela inicial da demonstração no celular](screenshots/celular-demonstracao.png) | ![Lista de atendimentos em cartões no celular](screenshots/celular-atendimentos.png) |
 
 ## Funcionalidades
 
