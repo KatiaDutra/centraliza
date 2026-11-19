@@ -1,129 +1,191 @@
 /* ==========================================================
-   SITE: tela de entrada (entrar.html)
-   A página de apresentação tem o próprio arquivo: landing.css
-   Usa as variáveis do base.css, então segue o tema claro e escuro.
+   TELA DE ENTRADA (entrar.html)
+   No mesmo visual escuro da página de apresentação (landing.css),
+   para a pessoa sentir que continua no mesmo produto.
    ========================================================== */
 
-/* ---------- Comuns ---------- */
-
-.botao--grande {
-  min-height: 52px;
-  padding: 12px 24px;
-  font-size: 1rem;
+.pagina-entrar button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
 }
 
-.pagina-entrar .logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: #FFFFFF;
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  text-decoration: none;
-}
-
-/* ==========================================================
-   TELA DE ENTRADA
-   ========================================================== */
-
-.entrar {
+/* main.entrar: precisa vencer a regra ".landing main { display: block }" do landing.css */
+.landing main.entrar {
   display: grid;
   min-height: 100vh;
 }
 
+/* ---------- Lado da marca ---------- */
+
 .entrar__marca {
+  position: relative;
   display: grid;
   align-content: start;
   gap: 16px;
-  padding: 24px 20px 32px;
-  background: var(--azul-principal);
-  color: #C9D6F2;
+  padding: 24px clamp(16px, 4vw, 48px) 32px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--l-linha);
+}
+
+/* O mesmo brilho azul do topo da landing */
+.entrar__marca::before {
+  content: "";
+  position: absolute;
+  inset: auto -30% -40% -20%;
+  height: 90%;
+  background: radial-gradient(closest-side, rgb(37 99 235 / 0.3), transparent);
+  pointer-events: none;
+}
+
+.entrar__marca > * {
+  position: relative;
 }
 
 .entrar__marca h2 {
-  margin-top: 16px;
-  max-width: 16ch;
-  color: #FFFFFF;
-  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  margin-top: 24px;
+  max-width: 14ch;
+  font-size: clamp(2rem, 4.5vw, 3.3rem);
   font-weight: 800;
-  letter-spacing: -0.03em;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
 }
 
 .entrar__marca > p {
   max-width: 44ch;
+  color: var(--l-suave);
+  font-size: 1.05rem;
 }
 
 .entrar__papeis {
   display: none;
 }
 
+/* Cada papel com a sua cor, como um crachá */
+.papel {
+  display: grid;
+  grid-template-columns: 12px 1fr;
+  column-gap: 14px;
+  color: var(--l-suave);
+}
+
+.papel::before {
+  content: "";
+  grid-row: span 2;
+  width: 10px;
+  height: 10px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--cor-papel);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor-papel) 20%, transparent);
+}
+
+.papel strong {
+  color: var(--l-texto);
+}
+
+.papel--admin { --cor-papel: var(--l-azul); }
+.papel--financeiro { --cor-papel: var(--l-amarelo); }
+.papel--atendimento { --cor-papel: var(--l-verde); }
+.papel--cozinha { --cor-papel: var(--l-laranja); }
+
+/* ---------- Lado do formulário ---------- */
+
 .entrar__painel {
   display: grid;
   align-content: center;
   justify-items: center;
   gap: 24px;
-  padding: 40px 20px;
+  padding: 40px clamp(16px, 4vw, 48px);
 }
 
 .entrar__formulario {
   display: grid;
   gap: 18px;
-  width: min(100%, 400px);
+  width: min(100%, 420px);
+  padding: clamp(24px, 4vw, 36px);
+  border-radius: 22px;
+  border: 1px solid var(--l-linha);
+  background: linear-gradient(180deg, rgb(14 28 61 / 0.9), rgb(10 21 48 / 0.9));
+  box-shadow: 0 40px 80px rgb(0 0 0 / 0.4);
 }
 
 .entrar__formulario h1 {
-  font-size: 1.8rem;
+  font-size: 1.9rem;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
 
 .entrar__intro {
-  margin-top: -10px;
-  color: var(--texto-suave);
+  margin-top: -8px;
+  color: var(--l-suave);
+}
+
+.pagina-entrar .campo label {
+  color: var(--l-texto);
+}
+
+.pagina-entrar .campo input {
+  min-height: 50px;
+  border-radius: 12px;
+  border-color: var(--l-linha);
+  background: var(--l-fundo);
+  color: var(--l-texto);
+}
+
+.pagina-entrar .campo input:hover {
+  border-color: var(--l-suave);
+}
+
+.pagina-entrar .campo input:focus-visible {
+  border-color: var(--l-verde);
 }
 
 .entrar__aviso {
   padding: 10px 14px;
-  border-radius: var(--raio-pequeno);
-  border: 1px solid var(--erro);
-  color: var(--erro);
+  border-radius: 12px;
+  background: rgb(248 113 113 / 0.12);
+  border: 1px solid rgb(248 113 113 / 0.5);
+  color: #FCA5A5;
   font-weight: 600;
 }
 
 .entrar__botao {
   width: 100%;
+  margin-top: 4px;
+  font-weight: 700;
 }
 
 .entrar__alternativa,
 .entrar__carregando {
-  color: var(--texto-suave);
+  color: var(--l-suave);
   font-size: 0.92rem;
 }
 
+.entrar__alternativa a {
+  color: var(--l-verde);
+  font-weight: 700;
+}
+
 .entrar__voltar {
+  color: var(--l-suave);
   font-size: 0.9rem;
 }
 
 @media (min-width: 900px) {
-  .entrar {
-    grid-template-columns: minmax(320px, 0.9fr) 1fr;
+  .landing main.entrar {
+    grid-template-columns: minmax(340px, 0.95fr) 1fr;
   }
 
   .entrar__marca {
     align-content: space-between;
-    padding: 40px 48px;
+    padding: 40px clamp(32px, 4vw, 64px);
+    border-bottom: 0;
+    border-right: 1px solid var(--l-linha);
   }
 
   .entrar__papeis {
     display: grid;
-    gap: 14px;
-    padding-top: 24px;
-    border-top: 1px solid rgb(255 255 255 / 0.15);
-  }
-
-  .entrar__papeis strong {
-    display: block;
-    color: #FFFFFF;
+    gap: 18px;
   }
 }
