@@ -76,6 +76,8 @@ export function criarAtendimento(dados, id, agora = new Date()) {
     dataAbertura: dataAtual,
     ultimaAtualizacao: dataAtual,
     historico: [{ status: 'aberto', data: dataAtual }],
+    origem: 'manual', // registrado pela equipe; os do Freguês têm origem 'fregues'
+    referencia: null, // nos do Freguês: { tipo, pedidoId, numero }
   };
 }
 

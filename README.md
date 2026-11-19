@@ -3,10 +3,11 @@
 </p>
 
 <h1 align="center">Centraliza</h1>
-<p align="center">Gestão inteligente de atendimentos para pequenos comércios.</p>
+<p align="center">Gestão inteligente de atendimentos para pequenos comércios, integrada ao <a href="https://github.com/KatiaDutra/fregues">Freguês</a>.</p>
 
 <p align="center">
-  <a href="https://katiadutra.github.io/centraliza/"><strong>Abrir a aplicação</strong></a>
+  <a href="https://katiadutra.github.io/centraliza/"><strong>Conhecer o Centraliza</strong></a> ·
+  <a href="https://katiadutra.github.io/centraliza/app.html?modo=demo"><strong>Abrir a demonstração</strong></a>
 </p>
 
 ---
@@ -17,7 +18,47 @@ Pequenos comércios de bairro recebem pedidos e reclamações pelo WhatsApp, pel
 
 O Centraliza reúne esses atendimentos em um só lugar. A equipe registra cada solicitação, acompanha o status, pesquisa pelo cliente e vê os indicadores gerais na tela inicial. A interface foi pensada para funcionar também no celular, no balcão da loja.
 
-Desenvolvido com HTML, CSS e JavaScript puro, sem frameworks nem bibliotecas.
+Desenvolvido com HTML, CSS e JavaScript puro, sem frameworks, com o Firebase no plano gratuito para login e banco de dados.
+
+## Centraliza e Freguês
+
+O Centraliza faz parte de um sistema com o [Freguês](https://github.com/KatiaDutra/fregues), o atendimento de delivery da loja: o cliente pede pelo chat, acompanha o pedido e junta selos no cartão fidelidade.
+
+- **O Freguês vende e fideliza; o Centraliza resolve e organiza.**
+- Os dois usam o **mesmo projeto do Firebase**: o mesmo banco e o mesmo login. Cada pessoa da equipe entra uma vez e chega à tela do seu papel.
+- Cada um continua funcionando sozinho, em repositórios separados. Uma lanchonete pode usar só o Freguês; um mercadinho, só o Centraliza.
+
+O que dá errado no Freguês vira atendimento aqui, sozinho:
+
+| No Freguês | No Centraliza |
+|---|---|
+| Pedido marcado como **não pago** | Atendimento do **Financeiro**, prioridade alta, com o valor e os itens. Se o cliente pagar depois, o atendimento é **resolvido automaticamente**. |
+| Avaliação de **1 ou 2 estrelas** | Atendimento do **Suporte** (nota 1: prioridade alta; nota 2: média), com o comentário do cliente. |
+
+Esses atendimentos aparecem com o selo **Freguês**. Cada ocorrência tem um documento com nome fixo no banco, então nunca vira atendimento duas vezes, mesmo com várias telas abertas. Como o Freguês não guarda o telefone do cliente, eles chegam sem telefone, e os detalhes indicam o número do pedido para achar a conversa no WhatsApp da loja.
+
+## Duas formas de usar
+
+| | Demonstração | Conta da loja |
+|---|---|---|
+| Como entrar | Botão **Ver a demonstração**, sem senha | Botão **Entrar**, com e-mail e senha |
+| Onde ficam os dados | No navegador (`localStorage`) | No Firebase, em tempo real em todos os aparelhos |
+| Para quê | Qualquer pessoa conhecer e testar à vontade | O uso de verdade pela equipe |
+
+As duas formas usam o mesmo código de tela: só muda o arquivo de dados (`dados-local.js` ou `dados-firebase.js`), que têm as mesmas funções.
+
+## Papéis da equipe
+
+São as mesmas contas do Freguês. Cada pessoa tem um documento `equipe/{uid}` no Firestore com a lista de papéis, e pode ter mais de um.
+
+| Papel | Depois de entrar |
+|---|---|
+| `admin` | Gestão completa: todos os departamentos, exclusão de atendimentos e a ponte com o Freguês. No menu, acessa os pagamentos do Freguês. |
+| `financeiro` | Só os atendimentos do **Financeiro**. |
+| `atendimento` | Só os atendimentos de **Vendas, Suporte e Entregas**. |
+| `cozinha` | Vai direto para o painel da cozinha do Freguês. |
+
+Cada pessoa vê só o que precisa para trabalhar (privilégio mínimo). Quem garante isso são as **regras do Firestore**, não só a tela: uma consulta de quem é do financeiro por atendimentos do Suporte é recusada pelo próprio banco.
 
 ## Capturas de tela
 
@@ -60,9 +101,17 @@ Desenvolvido com HTML, CSS e JavaScript puro, sem frameworks nem bibliotecas.
 - Botão para conversar com o cliente no WhatsApp, com mensagem pronta.
 - Exclusão de atendimentos registrados por engano, a partir dos detalhes e com confirmação. O número excluído não é reaproveitado.
 
+**Versão 2: conta da loja e integração**
+
+- Página de apresentação com um painel do sistema funcionando ao vivo e uma história em quatro cenas que acompanha a rolagem (do atendimento espalhado à lista organizada, à ponte com o Freguês e aos papéis da equipe). Respeita a preferência do sistema por menos movimento.
+- Login com e-mail e senha e direcionamento pelo papel de cada pessoa.
+- Atendimentos no Firebase, atualizados em tempo real em todos os aparelhos.
+- Números dos atendimentos reservados por transação no banco: mesmo com duas pessoas registrando ao mesmo tempo, nenhum número se repete.
+- Ponte com o Freguês: não pagos e avaliações ruins viram atendimentos, e o não pago se resolve sozinho quando o pagamento é confirmado.
+
 **Geral**
 
-- Dados salvos no navegador (`localStorage`). Se os dados salvos estiverem corrompidos ou o navegador bloquear o armazenamento, a aplicação avisa e continua funcionando.
+- Na demonstração, dados salvos no navegador (`localStorage`). Se os dados salvos estiverem corrompidos ou o navegador bloquear o armazenamento, a aplicação avisa e continua funcionando.
 - Tema claro e escuro: segue a configuração do sistema e lembra a escolha feita.
 - Avisos de sucesso e erro na própria tela, sem `alert()`.
 
@@ -71,7 +120,8 @@ Desenvolvido com HTML, CSS e JavaScript puro, sem frameworks nem bibliotecas.
 - HTML5 semântico
 - CSS3 com variáveis, Grid e Flexbox
 - JavaScript com ES Modules
-- `localStorage` para guardar os dados
+- Firebase (Authentication e Firestore), no plano gratuito
+- `localStorage` para a demonstração e para lembrar o tema
 - Fonte [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans)
 
 ## Como executar
@@ -84,6 +134,8 @@ O projeto usa ES Modules (`import` e `export`), que os navegadores só carregam 
 2. Abra a pasta do projeto.
 3. Clique com o botão direito no `index.html` e escolha **Open with Live Server**.
 
+Os links para os painéis do Freguês usam o endereço `../fregues/`, que no GitHub Pages leva ao Freguês publicado ao lado. Para testar esses links no computador, abra no VS Code a pasta que contém as duas pastas, `centraliza` e `fregues`, e inicie o Live Server a partir dela.
+
 **Com Python**
 
 ```bash
@@ -94,7 +146,7 @@ Depois acesse `http://localhost:8000`.
 
 ### Dados de exemplo
 
-No primeiro acesso, a aplicação carrega 14 atendimentos de exemplo de um mercadinho de bairro, para a demonstração não começar vazia. Para recomeçar, rode no console do navegador (F12):
+No primeiro acesso à demonstração, a aplicação carrega 16 atendimentos de exemplo, 2 deles vindos do Freguês, para a demonstração não começar vazia. Para recomeçar, rode no console do navegador (F12):
 
 ```js
 localStorage.clear();
@@ -107,17 +159,29 @@ Os exemplos voltam. Para começar realmente vazio, rode `localStorage.setItem('c
 
 ```
 centraliza/
-├── index.html            Estrutura das três telas e dos dois modais
+├── index.html            Página de apresentação
+├── entrar.html           Login da equipe
+├── app.html              A aplicação: telas, modais e menu
+├── firestore.rules       Regras de segurança (iguais às do Freguês: mesmo projeto do Firebase)
 ├── assets/               Ícone, ícone de aplicativo e favicon em SVG
 ├── css/
 │   ├── base.css          Paleta, tema escuro, reset e acessibilidade
 │   ├── layout.css        Menu lateral, topo e responsividade geral
-│   └── components.css    Botões, indicadores, tabela, formulário, modais e avisos
+│   ├── components.css    Botões, indicadores, tabela, formulário, modais e avisos
+│   ├── landing.css       Página de apresentação (sempre no tema escuro)
+│   └── site.css          Tela de entrada
 ├── js/
 │   ├── main.js           Estado da aplicação, navegação e eventos
 │   ├── atendimentos.js   Regras: validar, criar, excluir, filtrar, ordenar, paginar, mudar status
 │   ├── ui.js             Funções que desenham a interface
 │   ├── storage.js        Único arquivo que acessa o localStorage
+│   ├── dados-local.js    Dados da demonstração, no navegador
+│   ├── dados-firebase.js Dados da conta da loja, no Firestore
+│   ├── firebase.js       Conexão com o Firebase (o mesmo projeto do Freguês)
+│   ├── acesso.js         Login, papéis e departamentos permitidos
+│   ├── entrar.js         Lógica da tela de entrada
+│   ├── landing.js        Painel ao vivo e cenas da página de apresentação
+│   ├── ponte-fregues.js  Não pagos e avaliações do Freguês viram atendimentos
 │   ├── config.js         Status, prioridades, departamentos e limites
 │   ├── utils.js          Datas, telefone e tratamento de texto
 │   └── exemplos.js       Atendimentos de exemplo do primeiro acesso
@@ -127,7 +191,8 @@ centraliza/
 ### Decisões de organização
 
 - **Regras separadas da tela.** As funções de `atendimentos.js` só recebem e devolvem dados, sem mexer no HTML nem no armazenamento. Por isso podem ser testadas direto no console do navegador.
-- **Armazenamento isolado.** Só o `storage.js` acessa o `localStorage`. Para trocar por uma API no futuro, só esse arquivo muda.
+- **Armazenamento trocável.** A tela conversa com um objeto de dados com quatro funções (`iniciar`, `criar`, `salvar`, `excluir`). Na Versão 2, o Firebase entrou criando um segundo objeto com as mesmas funções (`dados-firebase.js`), sem reescrever as telas, e a Versão 1 continuou viva como a demonstração (`dados-local.js`).
+- **Segurança no banco, não só na tela.** Os papéis e os departamentos são conferidos pelas regras do Firestore. A tela só esconde o que a pessoa não pode usar.
 - **Uma fonte para as listas fixas.** Status, prioridades e departamentos ficam em `config.js`.
 - **Tema escuro com variáveis CSS.** O tema escuro só redefine variáveis de cor. Nenhuma regra de layout é repetida.
 - **Segurança.** Todo texto digitado passa por uma função que impede que seja interpretado como HTML. Um nome como `<script>` aparece como texto e não é executado.
@@ -143,6 +208,9 @@ centraliza/
 
 ## Próximos passos
 
+- Contas a pagar e a receber, com as vendas do Freguês ([contrato de dados](https://github.com/KatiaDutra/fregues/blob/main/docs/contrato-de-dados.md)) entrando como receita.
+- Compras e estoque de insumos, com baixa pela ficha técnica de cada produto vendido.
+- Lucro e indicadores do negócio em painéis de BI.
 - Consumir a [BrasilAPI](https://brasilapi.com.br/docs#tag/Feriados-Nacionais) para descontar feriados e calcular o tempo de espera em dias úteis.
 - Editar os dados de um atendimento já cadastrado.
 - Exportar a lista filtrada em CSV.

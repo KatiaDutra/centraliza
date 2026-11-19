@@ -17,6 +17,13 @@ function seloStatus(status) {
   return `<span class="status status--${status}">${STATUS[status].rotulo}</span>`;
 }
 
+/** Selo "Freguês" nos atendimentos que vieram do Freguês. */
+function seloOrigem(atendimento) {
+  return atendimento.origem === 'fregues'
+    ? ' <span class="origem" title="Criado automaticamente pelo Freguês">Freguês</span>'
+    : '';
+}
+
 function seloPrioridade(prioridade) {
   return `<span class="prioridade prioridade--${prioridade}">${PRIORIDADES[prioridade].rotulo}</span>`;
 }
@@ -121,7 +128,7 @@ export function renderizarRecentes(container, atendimentos) {
     <tr>
       <td class="col-numero" data-rotulo="Nº">#${atendimento.id}</td>
       <td class="col-cliente" data-rotulo="Cliente">${escaparHtml(atendimento.cliente)}</td>
-      <td class="col-assunto" data-rotulo="Assunto">${escaparHtml(atendimento.assunto)}</td>
+      <td class="col-assunto" data-rotulo="Assunto">${escaparHtml(atendimento.assunto)}${seloOrigem(atendimento)}</td>
       <td data-rotulo="Departamento">${escaparHtml(atendimento.departamento)}</td>
       <td class="col-status" data-rotulo="Status">${seloStatus(atendimento.status)}</td>
       <td data-rotulo="Abertura"><time datetime="${atendimento.dataAbertura}">${formatarData(atendimento.dataAbertura)}</time></td>
@@ -159,7 +166,7 @@ export function renderizarLista(container, atendimentos, temFiltro) {
     <tr>
       <td class="col-numero" data-rotulo="Nº">#${atendimento.id}</td>
       <td class="col-cliente" data-rotulo="Cliente">${escaparHtml(atendimento.cliente)}</td>
-      <td class="col-assunto" data-rotulo="Assunto">${escaparHtml(atendimento.assunto)}</td>
+      <td class="col-assunto" data-rotulo="Assunto">${escaparHtml(atendimento.assunto)}${seloOrigem(atendimento)}</td>
       <td data-rotulo="Departamento">${escaparHtml(atendimento.departamento)}</td>
       <td data-rotulo="Prioridade">${seloPrioridade(atendimento.prioridade)}</td>
       <td data-rotulo="Abertura">
@@ -217,14 +224,14 @@ export function renderizarDetalhes(container, atendimento) {
     <header class="detalhes__topo">
       <div>
         <p class="detalhes__numero">Atendimento #${atendimento.id}</p>
-        <h2 class="detalhes__titulo" id="detalhes-titulo">${escaparHtml(atendimento.assunto)}</h2>
+        <h2 class="detalhes__titulo" id="detalhes-titulo">${escaparHtml(atendimento.assunto)}${seloOrigem(atendimento)}</h2>
       </div>
       <button type="button" class="botao botao--secundario" data-fechar-modal>Fechar</button>
     </header>
 
     <dl class="detalhes__dados">
       <div><dt>Cliente</dt><dd>${escaparHtml(atendimento.cliente)}</dd></div>
-      <div><dt>Telefone</dt><dd>${escaparHtml(atendimento.telefone)}</dd></div>
+      <div><dt>Telefone</dt><dd>${atendimento.telefone ? escaparHtml(atendimento.telefone) : 'Não informado'}</dd></div>
       <div><dt>Departamento</dt><dd>${escaparHtml(atendimento.departamento)}</dd></div>
       <div><dt>Prioridade</dt><dd>${seloPrioridade(atendimento.prioridade)}</dd></div>
       <div><dt>Abertura</dt><dd>${formatarDataHora(atendimento.dataAbertura)}</dd></div>
@@ -242,9 +249,11 @@ export function renderizarDetalhes(container, atendimento) {
         <label for="detalhes-status">Status</label>
         ${seletorStatus(atendimento, 'detalhes', 'detalhes-status')}
       </div>
+      ${atendimento.telefone ? `
       <a class="botao botao--whatsapp" href="${linkWhatsApp(atendimento)}" target="_blank" rel="noopener noreferrer">
         Conversar no WhatsApp
-      </a>
+      </a>` : `
+      <p class="detalhes__aviso">O Freguês não guarda o telefone do cliente. Procure a conversa do pedido #${escaparHtml(atendimento.referencia?.numero ?? '')} no WhatsApp da loja.</p>`}
     </div>
 
     <section class="detalhes__secao">

@@ -47,3 +47,34 @@ export const DIAS_PARA_ALERTA = 5;
 
 // Quantos clientes a tabela "Por cliente" mostra antes do botão "Ver todos"
 export const CLIENTES_NO_RELATORIO = 10;
+
+/* ---------- Conta da loja e integração com o Freguês ---------- */
+
+// Loja atendida por esta instalação. É o mesmo id usado no Freguês (white-label):
+// os dois sistemas leem e gravam em lojas/{LOJA_ID} no mesmo projeto do Firebase.
+export const LOJA_ID = 'ze-burger';
+
+// Endereço do Freguês. Relativo: no GitHub Pages, katiadutra.github.io/centraliza/
+// e katiadutra.github.io/fregues/ ficam lado a lado, e o login vale para os dois.
+export const FREGUES_URL = '../fregues/';
+
+// Número a partir do qual os atendimentos são contados
+export const ID_INICIAL = 1001;
+
+// Origem dos atendimentos: registrados pela equipe ou trazidos do Freguês
+export const ORIGENS = {
+  manual: { rotulo: 'Equipe' },
+  fregues: { rotulo: 'Freguês' },
+};
+
+/*
+ * Papéis da equipe no Centraliza (os mesmos documentos equipe/{uid} do Freguês).
+ * Cada papel vê só os departamentos de que precisa: privilégio mínimo.
+ * O admin vê todos. A mesma regra está no firestore.rules, que é quem garante de verdade.
+ */
+export const DEPARTAMENTOS_DO_PAPEL = {
+  financeiro: ['Financeiro'],
+  atendimento: ['Vendas', 'Suporte', 'Entregas'],
+};
+
+export const PAPEIS_DA_GESTAO = ['admin', ...Object.keys(DEPARTAMENTOS_DO_PAPEL)];

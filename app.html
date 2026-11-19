@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Centraliza | Gestão inteligente de atendimentos</title>
+  <meta name="robots" content="noindex">
+  <meta name="description"
+    content="Centraliza: registre, acompanhe e consulte os atendimentos do seu comércio em um só lugar.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Fonte do Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+
+  <!-- Estilos do projeto -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <!-- Aplica o tema salvo antes de a página aparecer, para não piscar o tema errado.
+       Precisa ser um script comum, aqui no <head>: o módulo só roda depois. -->
+  <script>
+    (function () {
+      var tema = null;
+      try { tema = localStorage.getItem('centraliza:tema'); } catch (erro) { tema = null; }
+      if (tema !== 'light' && tema !== 'dark') {
+        // Sem escolha salva, segue a preferência do sistema
+        tema = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = tema;
+    })();
+  </script>
+
+  <!-- JavaScript: type="module" já espera a página carregar antes de rodar -->
+  <script type="module" src="js/main.js"></script>
+</head>
+
+<body>
+  <!-- Link para quem navega pelo teclado pular direto para o conteúdo -->
+  <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="app">
+
+    <!-- ========== MENU LATERAL ========== -->
+    <aside class="sidebar" id="sidebar">
+      <a class="logo" href="#inicio">
+        <img src="assets/centraliza-icone.svg" alt="" width="40" height="40">
+        <span>Centraliza</span>
+      </a>
+
+      <nav aria-label="Menu principal">
+        <ul class="menu">
+          <li><a href="#inicio" aria-current="page">Início</a></li>
+          <li><a href="#atendimentos">Atendimentos</a></li>
+          <li><a href="#novo">Novo atendimento</a></li>
+          <li><a href="#relatorios">Relatórios</a></li>
+        </ul>
+      </nav>
+
+      <!-- Painéis do Freguês: cada link só aparece para quem tem o papel daquela tela -->
+      <nav class="menu-fregues" id="menu-fregues" aria-labelledby="titulo-menu-fregues">
+        <p class="menu-fregues__titulo" id="titulo-menu-fregues">Freguês</p>
+        <ul class="menu">
+          <li data-so-loja><a href="#" data-fregues="admin.html" data-papel="admin">Pagamentos e entregas</a></li>
+          <li data-so-loja><a href="#" data-fregues="cozinha.html" data-papel="cozinha">Cozinha</a></li>
+          <li data-so-demonstracao><a href="#" id="link-chat-fregues" target="_blank" rel="noopener">Ver o chat do Freguês</a></li>
+        </ul>
+      </nav>
+
+      <p class="sidebar__slogan">Gestão inteligente de atendimentos</p>
+    </aside>
+
+    <div class="principal">
+
+      <!-- ========== TOPO ========== -->
+      <!-- Só no modo demonstração -->
+      <p class="faixa-demonstracao" id="faixa-demonstracao" hidden>
+        Você está na <strong>demonstração</strong>: os dados ficam só neste navegador.
+        <a href="entrar.html">Entrar com a conta da loja</a>
+      </p>
+
+      <header class="topo">
+        <h1 class="topo__titulo">Início</h1>
+        <div class="topo__acoes">
+          <div class="conta" id="conta" hidden>
+            <span class="conta__email" id="conta-email"></span>
+            <button type="button" class="botao botao--secundario" id="botao-sair">Sair</button>
+          </div>
+          <button type="button" class="botao botao--secundario topo__tema" id="botao-tema">Tema escuro</button>
+        </div>
+      </header>
+
+      <main id="conteudo" tabindex="-1">
+
+        <!-- ========== TELA 1: INÍCIO ========== -->
+        <section class="tela" data-tela="inicio">
+          <h2 class="visualmente-oculto">Início</h2>
+          <p class="tela__intro">Acompanhe o andamento dos atendimentos do seu negócio.</p>
+
+          <!-- Indicadores: <dl> é a lista certa para pares "nome: valor" -->
+          <section class="painel" aria-labelledby="titulo-indicadores">
+            <h3 class="visualmente-oculto" id="titulo-indicadores">Indicadores</h3>
+            <dl class="indicadores">
+              <div class="indicador">
+                <dt>Total de atendimentos</dt>
+                <dd id="ind-total">0</dd>
+              </div>
+              <div class="indicador indicador--aberto">
+                <dt>Em aberto</dt>
+                <dd id="ind-aberto">0</dd>
+              </div>
+              <div class="indicador indicador--em-andamento">
+                <dt>Em andamento</dt>
+                <dd id="ind-andamento">0</dd>
+              </div>
+              <div class="indicador indicador--aguardando">
+                <dt>Aguardando cliente</dt>
+                <dd id="ind-aguardando">0</dd>
+              </div>
+              <div class="indicador indicador--resolvido">
+                <dt>Resolvidos</dt>
+                <dd id="ind-resolvido">0</dd>
+              </div>
+              <div class="indicador indicador--cancelado">
+                <dt>Cancelados</dt>
+                <dd id="ind-cancelado">0</dd>
+              </div>
+            </dl>
+
+            <!-- Barra com a proporção de cada status: o JavaScript preenche -->
+            <div class="distribuicao">
+              <div class="distribuicao__barra" id="distribuicao-barra" role="img"></div>
+              <ul class="distribuicao__legenda" id="distribuicao-legenda"></ul>
+            </div>
+          </section>
+
+          <section class="bloco" aria-labelledby="titulo-recentes">
+            <div class="bloco__cabecalho">
+              <h3 class="bloco__titulo" id="titulo-recentes">Atendimentos recentes</h3>
+              <a class="link" href="#atendimentos">Ver todos</a>
+            </div>
+
+            <!-- O JavaScript desenha aqui a tabela dos atendimentos recentes -->
+            <div id="lista-recentes"></div>
+          </section>
+        </section>
+
+        <!-- ========== TELA 2: ATENDIMENTOS ========== -->
+        <section class="tela" data-tela="atendimentos">
+          <h2 class="visualmente-oculto">Atendimentos</h2>
+
+          <!-- Pesquisa e filtros -->
+          <section class="bloco filtros" aria-labelledby="titulo-filtros">
+            <h3 class="visualmente-oculto" id="titulo-filtros">Pesquisa e filtros</h3>
+
+            <div class="campo filtros__busca">
+              <label for="busca">Pesquisar</label>
+              <input type="search" id="busca" placeholder="Nome do cliente ou número">
+            </div>
+
+            <div class="campo">
+              <label for="filtro-departamento">Departamento</label>
+              <select id="filtro-departamento">
+                <option value="">Todos</option>
+                <option value="Vendas">Vendas</option>
+                <option value="Suporte">Suporte</option>
+                <option value="Financeiro">Financeiro</option>
+                <option value="Entregas">Entregas</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="filtro-status">Status</label>
+              <select id="filtro-status">
+                <option value="">Todos</option>
+                <option value="aberto">Aberto</option>
+                <option value="em-andamento">Em andamento</option>
+                <option value="aguardando">Aguardando cliente</option>
+                <option value="resolvido">Resolvido</option>
+                <option value="cancelado">Cancelado</option>
+              </select>
+            </div>
+
+            <div class="campo">
+              <label for="ordenacao">Ordenar por</label>
+              <select id="ordenacao">
+                <option value="recentes">Mais recentes</option>
+                <option value="antigos">Mais antigos</option>
+                <option value="prioridade">Prioridade (alta primeiro)</option>
+                <option value="status">Status</option>
+              </select>
+            </div>
+
+            <button type="button" class="botao botao--secundario filtros__limpar" id="limpar-filtros">Limpar
+              filtros</button>
+          </section>
+
+          <!-- Listagem -->
+          <section class="bloco" aria-labelledby="contagem">
+            <div class="bloco__cabecalho">
+              <h3 class="bloco__titulo" id="contagem" aria-live="polite">Atendimentos</h3>
+              <a class="botao botao--primario" href="#novo">Novo atendimento</a>
+            </div>
+
+            <!-- O JavaScript desenha aqui a tabela com todos os atendimentos -->
+            <div id="lista-atendimentos"></div>
+
+            <!-- O JavaScript coloca aqui os botões Anterior e Próxima, quando houver mais de uma página -->
+            <nav class="paginacao" id="paginacao" aria-label="Paginação"></nav>
+          </section>
+        </section>
+
+        <!-- ========== TELA 3: NOVO ATENDIMENTO ========== -->
+        <section class="tela" data-tela="novo">
+          <h2 class="visualmente-oculto">Novo atendimento</h2>
+          <p class="tela__intro">Registre a solicitação do cliente. Todos os campos são obrigatórios.</p>
+
+          <!-- novalidate: a validação será feita pelo JavaScript, com mensagens próprias -->
+          <form id="form-atendimento" class="bloco formulario" novalidate>
+            <div class="formulario__grade">
+
+              <div class="campo">
+                <label for="cliente">Nome do cliente</label>
+                <input type="text" id="cliente" name="cliente" maxlength="80" autocomplete="off"
+                  aria-describedby="erro-cliente">
+                <p class="campo__erro" id="erro-cliente"></p>
+              </div>
+
+              <div class="campo">
+                <label for="telefone">Telefone</label>
+                <input type="tel" id="telefone" name="telefone" inputmode="numeric" maxlength="15"
+                  placeholder="(00) 00000-0000" autocomplete="off" aria-describedby="erro-telefone">
+                <p class="campo__erro" id="erro-telefone"></p>
+              </div>
+
+              <div class="campo">
+                <label for="departamento">Departamento responsável</label>
+                <select id="departamento" name="departamento" aria-describedby="erro-departamento">
+                  <option value="">Selecione</option>
+                  <option value="Vendas">Vendas</option>
+                  <option value="Suporte">Suporte</option>
+                  <option value="Financeiro">Financeiro</option>
+                  <option value="Entregas">Entregas</option>
+                </select>
+                <p class="campo__erro" id="erro-departamento"></p>
+              </div>
+
+              <!-- fieldset + legend agrupam as opções de rádio com um título.
+                   O <span> depois de cada rádio é o "botão" que aparece na tela. -->
+              <fieldset class="campo grupo-opcoes" id="grupo-prioridade" aria-describedby="erro-prioridade">
+                <legend>Prioridade</legend>
+                <div class="grupo-opcoes__itens">
+                  <label class="opcao"><input type="radio" name="prioridade" value="baixa"><span>Baixa</span></label>
+                  <label class="opcao"><input type="radio" name="prioridade" value="media"
+                      checked><span>Média</span></label>
+                  <label class="opcao opcao--alta"><input type="radio" name="prioridade"
+                      value="alta"><span>Alta</span></label>
+                </div>
+                <p class="campo__erro" id="erro-prioridade"></p>
+              </fieldset>
+
+              <div class="campo campo--largo">
+                <div class="campo__rotulo">
+                  <label for="assunto">Assunto</label>
+                  <span class="contador" id="contador-assunto">0/80</span>
+                </div>
+                <input type="text" id="assunto" name="assunto" maxlength="80" autocomplete="off"
+                  aria-describedby="erro-assunto">
+                <p class="campo__erro" id="erro-assunto"></p>
+              </div>
+
+              <div class="campo campo--largo">
+                <div class="campo__rotulo">
+                  <label for="descricao">Descrição da solicitação</label>
+                  <span class="contador" id="contador-descricao">0/500</span>
+                </div>
+                <textarea id="descricao" name="descricao" rows="5" maxlength="500"
+                  aria-describedby="erro-descricao"></textarea>
+                <p class="campo__erro" id="erro-descricao"></p>
+              </div>
+
+            </div>
+
+            <p class="formulario__data">
+              A data de abertura é registrada automaticamente ao salvar:
+              <strong id="data-prevista"></strong>
+            </p>
+
+            <div class="formulario__acoes">
+              <button type="reset" class="botao botao--secundario">Limpar campos</button>
+              <button type="submit" class="botao botao--primario">Registrar atendimento</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ========== TELA 4: RELATÓRIOS ========== -->
+        <!-- Os números e as linhas das tabelas são preenchidos pelo JavaScript (relatorios.js e ui.js) -->
+        <section class="tela" data-tela="relatorios">
+          <h2 class="visualmente-oculto">Relatórios</h2>
+          <p class="tela__intro">Analise os atendimentos de um período: volume, status, departamentos e tempo de espera.</p>
+
+          <!-- Período: os dois campos vazios significam "todo o período" -->
+          <section class="bloco periodo" aria-labelledby="titulo-periodo">
+            <h3 class="visualmente-oculto" id="titulo-periodo">Período do relatório</h3>
+
+            <div class="campo">
+              <label for="rel-inicio">De</label>
+              <input type="date" id="rel-inicio">
+            </div>
+
+            <div class="campo">
+              <label for="rel-fim">Até</label>
+              <input type="date" id="rel-fim">
+            </div>
+
+            <div class="periodo__acoes">
+              <button type="button" class="botao botao--secundario" id="rel-limpar">Todo o período</button>
+              <button type="button" class="botao botao--secundario" id="rel-exportar">Exportar CSV</button>
+              <button type="button" class="botao botao--secundario" id="rel-imprimir">Imprimir</button>
+            </div>
+
+            <p class="periodo__descricao" id="rel-descricao" aria-live="polite"></p>
+          </section>
+
+          <!-- Resumo: mesmo padrão <dl> dos indicadores do Início -->
+          <section class="bloco" aria-labelledby="titulo-rel-resumo">
+            <h3 class="bloco__titulo" id="titulo-rel-resumo">Resumo do período</h3>
+            <dl class="indicadores indicadores--relatorio">
+              <div class="indicador">
+                <dt>Atendimentos abertos</dt>
+                <dd id="rel-total">–</dd>
+              </div>
+              <div class="indicador">
+                <dt>Resolvidos</dt>
+                <dd id="rel-resolvidos">–</dd>
+              </div>
+              <div class="indicador">
+                <dt>Taxa de resolução</dt>
+                <dd id="rel-taxa">–</dd>
+              </div>
+              <div class="indicador">
+                <dt>Tempo médio até resolver</dt>
+                <dd id="rel-tempo-medio">–</dd>
+              </div>
+            </dl>
+          </section>
+
+          <div class="relatorios">
+
+            <!-- Por status -->
+            <section class="bloco" aria-labelledby="titulo-rel-status">
+              <h3 class="bloco__titulo" id="titulo-rel-status">Por status</h3>
+              <div class="tabela-rolagem">
+                <table class="tabela-relatorio">
+                  <thead>
+                    <tr>
+                      <th scope="col">Status</th>
+                      <th scope="col">Quantidade</th>
+                      <th scope="col">% do total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rel-status">                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Tempo em espera: só os que ainda não foram encerrados -->
+            <section class="bloco" aria-labelledby="titulo-rel-espera">
+              <h3 class="bloco__titulo" id="titulo-rel-espera">Tempo em espera</h3>
+              <p class="bloco__nota">Atendimentos ainda não resolvidos nem cancelados.</p>
+              <div class="tabela-rolagem">
+                <table class="tabela-relatorio">
+                  <thead>
+                    <tr>
+                      <th scope="col">Esperando há</th>
+                      <th scope="col">Quantidade</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rel-espera">                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Por departamento -->
+            <section class="bloco relatorios__largo" aria-labelledby="titulo-rel-departamento">
+              <h3 class="bloco__titulo" id="titulo-rel-departamento">Por departamento</h3>
+              <div class="tabela-rolagem">
+                <table class="tabela-relatorio">
+                  <thead>
+                    <tr>
+                      <th scope="col">Departamento</th>
+                      <th scope="col">Total</th>
+                      <th scope="col">Pendentes</th>
+                      <th scope="col">Resolvidos</th>
+                      <th scope="col">Tempo médio até resolver</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rel-departamento">                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- Por cliente: agrupado pelo telefone, quem abriu mais atendimentos primeiro -->
+            <section class="bloco relatorios__largo" aria-labelledby="titulo-rel-cliente">
+              <h3 class="bloco__titulo" id="titulo-rel-cliente">Por cliente</h3>
+              <p class="bloco__nota" id="rel-clientes-nota"></p>
+              <div class="tabela-rolagem">
+                <table class="tabela-relatorio">
+                  <thead>
+                    <tr>
+                      <th scope="col">Cliente</th>
+                      <th scope="col">Atendimentos</th>
+                      <th scope="col">Pendentes</th>
+                      <th scope="col">Resolvidos</th>
+                      <th scope="col">Último</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rel-cliente"></tbody>
+                </table>
+              </div>
+              <button type="button" class="botao botao--texto relatorio__mais" id="rel-clientes-todos"
+                      aria-controls="rel-cliente" hidden></button>
+            </section>
+
+            <!-- Por dia: gráfico em SVG e, embaixo, a tabela com os mesmos números (versão acessível) -->
+            <section class="bloco relatorios__largo" aria-labelledby="titulo-rel-data">
+              <h3 class="bloco__titulo" id="titulo-rel-data">Por dia</h3>
+              <div class="rel-grafico" id="rel-grafico"></div>
+              <div class="tabela-rolagem">
+                <table class="tabela-relatorio">
+                  <thead>
+                    <tr>
+                      <th scope="col">Data</th>
+                      <th scope="col">Abertos</th>
+                      <th scope="col">Resolvidos</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rel-data">                  </tbody>
+                </table>
+              </div>
+            </section>
+
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ========== DETALHES DO ATENDIMENTO ========== -->
+  <!-- O JavaScript desenha o conteúdo e abre o modal com showModal() -->
+  <dialog id="modal-detalhes" class="modal" aria-labelledby="detalhes-titulo">
+    <div class="modal__caixa" id="detalhes-conteudo"></div>
+  </dialog>
+
+  <!-- ========== CONFIRMAÇÃO ========== -->
+  <!-- method="dialog": o botão clicado fecha o modal e o seu value vira o returnValue -->
+  <dialog id="modal-confirmacao" class="modal modal--pequeno" aria-labelledby="confirmacao-titulo"
+    aria-describedby="confirmacao-texto">
+    <form method="dialog" class="modal__caixa">
+      <h2 class="modal__titulo" id="confirmacao-titulo"></h2>
+      <p id="confirmacao-texto"></p>
+      <div class="modal__acoes">
+        <button type="submit" value="voltar" class="botao botao--secundario" autofocus>Voltar</button>
+        <button type="submit" value="confirmar" class="botao botao--perigo" id="confirmacao-botao">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Avisos que aparecem no canto da tela. aria-live faz o leitor de tela anunciar. -->
+  <div class="avisos" id="avisos" aria-live="polite"></div>
+
+</body>
+
+</html>

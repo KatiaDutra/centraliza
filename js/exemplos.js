@@ -89,6 +89,22 @@ const EXEMPLOS = [
     descricao: 'O pacote de arroz de 5 kg veio rasgado na entrega. A cliente quer a troca na próxima compra.',
     diasAtras: 0, hora: 9, historico: ['aberto', 'em-andamento'],
   },
+
+  // Exemplos que chegam sozinhos do Freguês (sem telefone: o Freguês não guarda)
+  {
+    cliente: 'Diego Ramos', departamento: 'Financeiro', prioridade: 'alta',
+    assunto: 'Pedido #K7Q2M não pago (R$ 57,00)',
+    descricao: 'Pedido #K7Q2M de R$ 57,00 (entrega no bairro Centro), com pagamento em Cartão (maquininha), marcado como não pago no Freguês. Itens: 1x Smash Duplo, 1x Batata frita. Se o cliente pagar e o pagamento for confirmado no Freguês, este atendimento é resolvido sozinho.',
+    diasAtras: 1, hora: 21, historico: ['aberto'],
+    origem: 'fregues', referencia: { tipo: 'nao-pago', pedidoId: 'k7q2mdemo', numero: 'K7Q2M' },
+  },
+  {
+    cliente: 'Patrícia Nunes', departamento: 'Suporte', prioridade: 'media',
+    assunto: 'Avaliação de 2 estrelas no pedido #P3XA9',
+    descricao: 'Comentário do cliente: "O lanche chegou frio e a batata murcha." Avaliação feita pelo Freguês depois da entrega do pedido #P3XA9.',
+    diasAtras: 0, hora: 7, historico: ['aberto', 'em-andamento'],
+    origem: 'fregues', referencia: { tipo: 'avaliacao', pedidoId: 'p3xa9demo', numero: 'P3XA9' },
+  },
 ];
 
 const MINUTOS = 60 * 1000;
@@ -114,7 +130,7 @@ export function gerarAtendimentosExemplo(agora = new Date()) {
     return {
       id: 1001 + indice,
       cliente: exemplo.cliente,
-      telefone: exemplo.telefone,
+      telefone: exemplo.telefone ?? '',
       departamento: exemplo.departamento,
       prioridade: exemplo.prioridade,
       assunto: exemplo.assunto,
@@ -123,6 +139,8 @@ export function gerarAtendimentosExemplo(agora = new Date()) {
       dataAbertura: historico[0].data,
       ultimaAtualizacao: ultimo.data,
       historico,
+      origem: exemplo.origem ?? 'manual',
+      referencia: exemplo.referencia ?? null,
     };
   });
 }

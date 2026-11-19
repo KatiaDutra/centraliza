@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar | Centraliza</title>
+  <meta name="description" content="Acesso da equipe ao Centraliza e aos painéis do Freguês.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script>
+    (function () {
+      var tema = null;
+      try { tema = localStorage.getItem('centraliza:tema'); } catch (erro) { tema = null; }
+      if (tema !== 'light' && tema !== 'dark') {
+        tema = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = tema;
+    })();
+  </script>
+  <script type="module" src="js/entrar.js"></script>
+</head>
+
+<body class="pagina-entrar">
+  <main class="entrar">
+    <!-- Lado da marca -->
+    <section class="entrar__marca" aria-labelledby="entrar-titulo-marca">
+      <a class="logo" href="index.html">
+        <img src="assets/centraliza-icone.svg" alt="" width="40" height="40">
+        <span>Centraliza</span>
+      </a>
+      <h2 id="entrar-titulo-marca">Um login para o negócio inteiro.</h2>
+      <p>Com a mesma conta, cada pessoa da equipe chega à tela certa: a gestão no Centraliza, os pagamentos ou a cozinha no Freguês.</p>
+      <ul class="entrar__papeis">
+        <li><strong>Administrador</strong> Gestão completa e pagamentos</li>
+        <li><strong>Financeiro</strong> Atendimentos do financeiro</li>
+        <li><strong>Atendimento</strong> Vendas, suporte e entregas</li>
+        <li><strong>Cozinha</strong> Pedidos em preparo, no Freguês</li>
+      </ul>
+    </section>
+
+    <!-- Formulário -->
+    <section class="entrar__painel" aria-labelledby="entrar-titulo">
+      <p class="entrar__carregando" id="carregando" role="status">Verificando o acesso…</p>
+
+      <form class="entrar__formulario" id="formulario-entrar" hidden novalidate>
+        <h1 id="entrar-titulo">Entrar</h1>
+        <p class="entrar__intro">Use o e-mail e a senha que o administrador da loja criou para você.</p>
+
+        <p class="entrar__aviso" id="aviso" role="alert" hidden></p>
+
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+        </div>
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+        </div>
+
+        <button type="submit" class="botao botao--primario entrar__botao">Entrar</button>
+
+        <p class="entrar__alternativa">
+          Só quer conhecer? <a href="app.html?modo=demo">Ver a demonstração</a>, sem senha.
+        </p>
+      </form>
+
+      <!-- Logado, mas sem papel para nenhuma tela -->
+      <div class="entrar__formulario" id="sem-acesso" hidden>
+        <h1>Sem acesso</h1>
+        <p class="entrar__intro">O login <strong id="sem-acesso-email"></strong> não tem permissão para a gestão nem para a cozinha. Peça ao administrador da loja para liberar o seu acesso.</p>
+        <button type="button" class="botao botao--secundario entrar__botao" id="botao-trocar">Entrar com outro login</button>
+      </div>
+
+      <a class="entrar__voltar" href="index.html">← Voltar para o início</a>
+    </section>
+  </main>
+</body>
+
+</html>

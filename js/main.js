@@ -5,16 +5,12 @@
    e o desenho em ui.js.
    ========================================================== */
 
-import { STATUS, QUANTIDADE_RECENTES, LIMITES, ORDENACOES, ITENS_POR_PAGINA } from './config.js';
+import { STATUS, QUANTIDADE_RECENTES, LIMITES, ORDENACOES, ITENS_POR_PAGINA, FREGUES_URL } from './config.js';
 import { formatarTelefone, formatarDataHora } from './utils.js';
+import { carregarTema, salvarTema } from './storage.js';
 import {
-  carregarAtendimentos, salvarAtendimentos, reservarProximoId, sincronizarProximoId, carregarTema, salvarTema,
-} from './storage.js';
-import { gerarAtendimentosExemplo } from './exemplos.js';
-import {
-  validarAtendimento, criarAtendimento,
-  filtrarRegistrosValidos, calcularIndicadores, obterRecentes,
-  filtrarAtendimentos, ordenarAtendimentos, paginar, alterarStatus, removerAtendimento,
+  validarAtendimento, calcularIndicadores, obterRecentes,
+  filtrarAtendimentos, ordenarAtendimentos, paginar, alterarStatus,
 } from './atendimentos.js';
 import {
   renderizarIndicadores, renderizarRecentes, renderizarLista, renderizarPaginacao,
@@ -34,37 +30,31 @@ const estado = {
   detalhesAbertos: null, // id do atendimento aberto no modal, ou null
   periodo: { inicio: '', fim: '' }, // datas do relatório, no formato "2026-11-05"
   todosClientes: false, // tabela "Por cliente" mostrando todos ou só os principais
+  podeExcluir: true, // na conta da loja, só o admin exclui atendimentos
 };
 
-/* ---------- Dados ---------- */
+/* ---------- Dados ----------
+   Dois modos, com as mesmas funções (iniciar, criar, salvar, excluir):
+   - demonstração (app.html?modo=demo): dados só neste navegador, sem login;
+   - loja: dados no Firebase, com login de administrador.
+   O resto deste arquivo não precisa saber em qual modo está. */
 
-function carregarDados() {
-  const { atendimentos, situacao } = carregarAtendimentos();
+const EM_DEMONSTRACAO = new URLSearchParams(window.location.search).get('modo') === 'demo';
 
-  // Primeiro acesso: começa com os exemplos e já salva
-  if (situacao === 'vazio') {
-    estado.atendimentos = gerarAtendimentosExemplo();
-    salvarAtendimentos(estado.atendimentos);
-    sincronizarProximoId(estado.atendimentos);
-    return;
-  }
+let dados = null; // dados-local.js ou dados-firebase.js, escolhido no início
+let avisarPonte = () => {}; // a ponte com o Freguês quer saber quando a lista muda
 
-  estado.atendimentos = filtrarRegistrosValidos(atendimentos);
-  sincronizarProximoId(estado.atendimentos);
-
-  if (situacao === 'corrompido') {
-    mostrarAviso('Os dados salvos neste navegador estavam ilegíveis e foram ignorados. A lista começou vazia.', 'erro');
-  } else if (situacao === 'indisponivel') {
-    mostrarAviso('O navegador bloqueou o armazenamento local. Os atendimentos não serão mantidos ao fechar a página.', 'aviso');
-  }
+/** Chamada pelos dados a cada mudança: no Firebase, também quando outra pessoa altera algo. */
+function receberAtendimentos(lista) {
+  estado.atendimentos = lista;
+  atualizarTela();
+  avisarPonte(lista);
 }
 
-/** Salva e avisa se o navegador não deixou. */
-function persistir() {
-  const salvou = salvarAtendimentos(estado.atendimentos);
-  if (!salvou) {
-    mostrarAviso('Não foi possível salvar no navegador. A alteração vale só até fechar a página.', 'aviso');
-  }
+/** Avisa a falha ao gravar, sem travar a tela. */
+function falhouAoGravar(erro) {
+  console.error(erro);
+  mostrarAviso('Não foi possível salvar a alteração. Confira a conexão e tente de novo.', 'erro');
 }
 
 /* ---------- Desenho das telas ---------- */
@@ -265,13 +255,14 @@ async function mudarStatus(id, novoStatus) {
     }
   }
 
-  // Troca o atendimento antigo pela cópia atualizada
-  const atualizado = alterarStatus(atual, novoStatus);
-  estado.atendimentos = estado.atendimentos.map((atendimento) => (atendimento.id === id ? atualizado : atendimento));
-
-  persistir();
-  atualizarTela();
-  mostrarAviso(`Atendimento #${id} agora está como "${STATUS[novoStatus].rotulo}".`);
+  // Grava a cópia atualizada; a tela se redesenha quando os dados avisam a mudança
+  try {
+    await dados.salvar(alterarStatus(atual, novoStatus));
+    mostrarAviso(`Atendimento #${id} agora está como "${STATUS[novoStatus].rotulo}".`);
+  } catch (erro) {
+    falhouAoGravar(erro);
+    atualizarTela(); // devolve o seletor ao status anterior
+  }
 }
 
 /* ---------- Modal de detalhes ---------- */
@@ -316,7 +307,7 @@ modalDetalhes.addEventListener('close', () => {
 
 async function excluirAtendimento(id) {
   const atendimento = buscarAtendimento(id);
-  if (!atendimento) return;
+  if (!atendimento || !estado.podeExcluir) return;
 
   const confirmou = await confirmar({
     titulo: `Excluir o atendimento #${id}?`,
@@ -331,10 +322,12 @@ async function excluirAtendimento(id) {
   estado.detalhesAbertos = null;
   if (modalDetalhes.open) modalDetalhes.close();
 
-  estado.atendimentos = removerAtendimento(estado.atendimentos, id);
-  persistir();
-  atualizarTela();
-  mostrarAviso(`Atendimento #${id} excluído.`);
+  try {
+    await dados.excluir(atendimento);
+    mostrarAviso(`Atendimento #${id} excluído.`);
+  } catch (erro) {
+    falhouAoGravar(erro);
+  }
 }
 
 /* ---------- Eventos das tabelas (delegação no documento inteiro) ---------- */
@@ -411,11 +404,11 @@ formulario.addEventListener('input', () => {
   }
 });
 
-formulario.addEventListener('submit', (evento) => {
+formulario.addEventListener('submit', async (evento) => {
   evento.preventDefault(); // impede o navegador de recarregar a página
 
-  const dados = lerFormulario();
-  const erros = validarAtendimento(dados);
+  const valores = lerFormulario();
+  const erros = validarAtendimento(valores);
   mostrarErrosFormulario(formulario, erros);
 
   // Tem erro: marca a tentativa, leva ao campo e avisa
@@ -426,15 +419,19 @@ formulario.addEventListener('submit', (evento) => {
     return;
   }
 
-  // Tudo certo: cria, guarda, salva e redesenha
-  const id = reservarProximoId(estado.atendimentos);
-  estado.atendimentos = [...estado.atendimentos, criarAtendimento(dados, id)];
-  persistir();
-  atualizarTela();
-
-  formulario.reset();
-  mostrarAviso(`Atendimento #${id} registrado.`);
-  campos.cliente.focus();
+  // Tudo certo: grava e recebe o número do atendimento
+  const botaoSalvar = evento.submitter;
+  if (botaoSalvar) botaoSalvar.disabled = true;
+  try {
+    const id = await dados.criar(valores);
+    formulario.reset();
+    mostrarAviso(`Atendimento #${id} registrado.`);
+    campos.cliente.focus();
+  } catch (erro) {
+    falhouAoGravar(erro);
+  } finally {
+    if (botaoSalvar) botaoSalvar.disabled = false;
+  }
 });
 
 // Botão "Limpar campos" (e o reset depois de salvar)
@@ -538,6 +535,82 @@ document.getElementById('rel-limpar').addEventListener('click', () => {
   mudarPeriodo();
 });
 
-carregarDados();
-atualizarTela();
-mostrarTela();
+/* ---------- Início da aplicação ---------- */
+
+const botaoSair = document.getElementById('botao-sair');
+
+function prepararDemonstracao() {
+  document.body.classList.add('modo-demonstracao');
+  document.getElementById('faixa-demonstracao').hidden = false;
+  // No menu, o Freguês aparece pelo chat público, que qualquer um pode testar
+  document.querySelectorAll('[data-so-loja]').forEach((elemento) => { elemento.hidden = true; });
+  document.getElementById('link-chat-fregues').href = FREGUES_URL;
+  botaoSair.hidden = true;
+}
+
+/**
+ * Ajusta a tela aos papéis de quem entrou:
+ * departamentos permitidos nos filtros e no cadastro, exclusão só para o admin
+ * e, no menu, só os painéis do Freguês que a pessoa pode abrir.
+ */
+function prepararConta({ usuario, papeis, departamentos, admin }) {
+  document.getElementById('conta-email').textContent = usuario.email;
+  document.getElementById('conta').hidden = false;
+  document.querySelectorAll('[data-so-demonstracao]').forEach((elemento) => { elemento.hidden = true; });
+
+  document.querySelectorAll('[data-fregues]').forEach((link) => {
+    link.href = FREGUES_URL + link.dataset.fregues;
+    link.closest('li').hidden = !papeis.includes(link.dataset.papel);
+  });
+  const menuFregues = document.getElementById('menu-fregues');
+  menuFregues.hidden = !menuFregues.querySelector('li:not([hidden])');
+
+  // Filtro e cadastro só oferecem os departamentos permitidos
+  for (const seletor of [filtroDepartamento, campos.departamento]) {
+    [...seletor.options].forEach((opcao) => {
+      if (opcao.value && !departamentos.includes(opcao.value)) opcao.remove();
+    });
+  }
+  if (departamentos.length === 1) campos.departamento.value = departamentos[0];
+
+  estado.podeExcluir = admin;
+  document.body.classList.toggle('sem-exclusao', !admin);
+
+  botaoSair.addEventListener('click', async () => {
+    const { sair } = await import('./acesso.js');
+    dados.parar?.();
+    await sair();
+    window.location.replace('entrar.html');
+  });
+}
+
+async function iniciar() {
+  mostrarTela();
+
+  if (EM_DEMONSTRACAO) {
+    const { criarDadosLocais } = await import('./dados-local.js');
+    dados = criarDadosLocais();
+    prepararDemonstracao();
+  } else {
+    // Os módulos do Firebase só são baixados fora da demonstração
+    const { exigirAcessoAGestao } = await import('./acesso.js');
+    const acesso = await exigirAcessoAGestao();
+    if (!acesso) return; // sem acesso: a página já foi redirecionada
+
+    const { criarDadosFirebase } = await import('./dados-firebase.js');
+    dados = criarDadosFirebase(acesso.admin ? null : acesso.departamentos);
+    prepararConta(acesso);
+
+    // A ponte lê pedidos e avaliações do Freguês, que só o admin pode ver
+    if (acesso.admin) {
+      const { iniciarPonte } = await import('./ponte-fregues.js');
+      avisarPonte = iniciarPonte(dados, (texto) => mostrarAviso(texto));
+    }
+  }
+
+  dados.iniciar(receberAtendimentos, mostrarAviso);
+}
+
+// Links dentro do app mantêm o modo: na demonstração, ?modo=demo continua na URL
+// (a navegação é por #, então a busca da URL não muda ao trocar de tela)
+iniciar();

@@ -119,3 +119,8 @@ export function descreverDuracao(milissegundos) {
   const dias = Math.round((milissegundos / MILISSEGUNDOS_POR_DIA) * 10) / 10; // 1 casa decimal
   return dias === 1 ? '1 dia' : `${dias.toLocaleString('pt-BR')} dias`;
 }
+
+/** 46 → "R$ 46,00" */
+export function formatarMoeda(valor) {
+  return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}

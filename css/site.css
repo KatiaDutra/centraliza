@@ -1,0 +1,129 @@
+/* ==========================================================
+   SITE: tela de entrada (entrar.html)
+   A página de apresentação tem o próprio arquivo: landing.css
+   Usa as variáveis do base.css, então segue o tema claro e escuro.
+   ========================================================== */
+
+/* ---------- Comuns ---------- */
+
+.botao--grande {
+  min-height: 52px;
+  padding: 12px 24px;
+  font-size: 1rem;
+}
+
+.pagina-entrar .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #FFFFFF;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+/* ==========================================================
+   TELA DE ENTRADA
+   ========================================================== */
+
+.entrar {
+  display: grid;
+  min-height: 100vh;
+}
+
+.entrar__marca {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 24px 20px 32px;
+  background: var(--azul-principal);
+  color: #C9D6F2;
+}
+
+.entrar__marca h2 {
+  margin-top: 16px;
+  max-width: 16ch;
+  color: #FFFFFF;
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.entrar__marca > p {
+  max-width: 44ch;
+}
+
+.entrar__papeis {
+  display: none;
+}
+
+.entrar__painel {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 40px 20px;
+}
+
+.entrar__formulario {
+  display: grid;
+  gap: 18px;
+  width: min(100%, 400px);
+}
+
+.entrar__formulario h1 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.entrar__intro {
+  margin-top: -10px;
+  color: var(--texto-suave);
+}
+
+.entrar__aviso {
+  padding: 10px 14px;
+  border-radius: var(--raio-pequeno);
+  border: 1px solid var(--erro);
+  color: var(--erro);
+  font-weight: 600;
+}
+
+.entrar__botao {
+  width: 100%;
+}
+
+.entrar__alternativa,
+.entrar__carregando {
+  color: var(--texto-suave);
+  font-size: 0.92rem;
+}
+
+.entrar__voltar {
+  font-size: 0.9rem;
+}
+
+@media (min-width: 900px) {
+  .entrar {
+    grid-template-columns: minmax(320px, 0.9fr) 1fr;
+  }
+
+  .entrar__marca {
+    align-content: space-between;
+    padding: 40px 48px;
+  }
+
+  .entrar__papeis {
+    display: grid;
+    gap: 14px;
+    padding-top: 24px;
+    border-top: 1px solid rgb(255 255 255 / 0.15);
+  }
+
+  .entrar__papeis strong {
+    display: block;
+    color: #FFFFFF;
+  }
+}
