@@ -98,7 +98,7 @@ Cada pessoa vê só o que precisa para trabalhar (privilégio mínimo). Quem gar
 
 **Consulta**
 
-- Tela inicial com indicadores (total, em aberto, em andamento e resolvidos), barra de distribuição por status e os cinco atendimentos mais recentes.
+- Tela inicial com indicadores (total, em aberto, em andamento, aguardando cliente, resolvidos e cancelados), barra de distribuição por status e os cinco atendimentos mais recentes.
 - Listagem com número, cliente, assunto, departamento, prioridade, data de abertura e status. No tablet e no celular, cada linha vira um cartão.
 - Pesquisa pelo nome do cliente (sem diferenciar acentos e maiúsculas) ou pelo número, com atualização enquanto se digita.
 - Filtros por departamento e status, combináveis com a pesquisa, e botão para limpar tudo.
@@ -112,6 +112,16 @@ Cada pessoa vê só o que precisa para trabalhar (privilégio mínimo). Quem gar
 - Tempo de espera dos atendimentos não encerrados, com destaque a partir de 5 dias.
 - Botão para conversar com o cliente no WhatsApp, com mensagem pronta.
 - Exclusão de atendimentos registrados por engano, a partir dos detalhes e com confirmação. O número excluído não é reaproveitado.
+
+**Relatórios**
+
+- Filtro por período pela data de abertura, que atualiza o relatório ao escolher as datas, sem botão de aplicar. Os dois campos vazios mostram todo o período.
+- Resumo do período: atendimentos abertos, resolvidos, taxa de resolução e tempo médio até resolver (calculado pelo histórico de status).
+- Tabelas por status, por departamento e por faixa de tempo em espera dos atendimentos pendentes.
+- Por cliente: quantas vezes cada cliente abriu atendimento no período, agrupando pelo telefone (e não pelo nome digitado), com os 10 que mais abriram e a opção de ver todos.
+- Gráfico de barras por dia, desenhado em SVG sem biblioteca, com abertos e resolvidos, e a tabela com os mesmos números para leitores de tela.
+- Exportação em CSV, uma linha por atendimento do período, pronta para abrir no Excel em português ou no Power BI.
+- Versão para impressão, que também serve para salvar em PDF.
 
 **Versão 2: conta da loja e integração**
 
@@ -185,6 +195,7 @@ centraliza/
 ├── js/
 │   ├── main.js           Estado da aplicação, navegação e eventos
 │   ├── atendimentos.js   Regras: validar, criar, excluir, filtrar, ordenar, paginar, mudar status
+│   ├── relatorios.js     Contas dos relatórios: período, agrupamentos, tempo até resolver e CSV
 │   ├── ui.js             Funções que desenham a interface
 │   ├── storage.js        Único arquivo que acessa o localStorage
 │   ├── dados-local.js    Dados da demonstração, no navegador
@@ -202,7 +213,7 @@ centraliza/
 
 ### Decisões de organização
 
-- **Regras separadas da tela.** As funções de `atendimentos.js` só recebem e devolvem dados, sem mexer no HTML nem no armazenamento. Por isso podem ser testadas direto no console do navegador.
+- **Regras separadas da tela.** As funções de `atendimentos.js` e `relatorios.js` só recebem e devolvem dados, sem mexer no HTML nem no armazenamento. Por isso podem ser testadas direto no console do navegador.
 - **Armazenamento trocável.** A tela conversa com um objeto de dados com quatro funções (`iniciar`, `criar`, `salvar`, `excluir`). Na Versão 2, o Firebase entrou criando um segundo objeto com as mesmas funções (`dados-firebase.js`), sem reescrever as telas, e a Versão 1 continuou viva como a demonstração (`dados-local.js`).
 - **Segurança no banco, não só na tela.** Os papéis e os departamentos são conferidos pelas regras do Firestore. A tela só esconde o que a pessoa não pode usar.
 - **Uma fonte para as listas fixas.** Status, prioridades e departamentos ficam em `config.js`.
