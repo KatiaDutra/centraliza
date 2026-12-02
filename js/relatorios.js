@@ -319,17 +319,23 @@ function celula(valor) {
 }
 
 /**
- * Uma linha por atendimento do período, separada por ponto e vírgula
+ * Uma linha por atendimento, separada por ponto e vírgula
  * e com números no formato brasileiro (vírgula decimal),
  * que é como o Excel em português abre sem precisar configurar nada.
  */
-export function gerarCsv(atendimentos, agora = new Date()) {
+/**
+ * opcoes.ordenar: true (padrão) ordena pela data de abertura, como nos relatórios.
+ * A lista de atendimentos passa false, para a planilha sair na mesma ordem da tela.
+ */
+export function gerarCsv(atendimentos, agora = new Date(), { ordenar = true } = {}) {
   const cabecalho = [
     'Número', 'Cliente', 'Telefone', 'Departamento', 'Prioridade', 'Status',
     'Assunto', 'Abertura', 'Aberto por', 'Resolução', 'Resolvido por', 'Horas até resolver', 'Dias em espera',
   ];
 
-  const ordenados = [...atendimentos].sort((a, b) => a.dataAbertura.localeCompare(b.dataAbertura));
+  const ordenados = ordenar
+    ? [...atendimentos].sort((a, b) => a.dataAbertura.localeCompare(b.dataAbertura))
+    : atendimentos;
 
   const linhas = ordenados.map((atendimento) => {
     const resolvidoEm = dataResolucao(atendimento);
@@ -356,6 +362,11 @@ export function gerarCsv(atendimentos, agora = new Date()) {
   });
 
   return [cabecalho.join(';'), ...linhas].join('\r\n');
+}
+
+/** Nome do arquivo da lista: centraliza-lista-2026-12-02.csv (o dia em que foi exportada) */
+export function nomeArquivoLista(agora = new Date()) {
+  return `centraliza-lista-${chaveDia(agora.toISOString())}.csv`;
 }
 
 /** Nome do arquivo com o período: centraliza-atendimentos-2026-10-01-a-2026-10-30.csv */

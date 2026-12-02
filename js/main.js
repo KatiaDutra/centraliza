@@ -19,7 +19,7 @@ import {
   mostrarErrosFormulario, mostrarAviso, renderizarDetalhes, confirmar, renderizarRelatorio,
 } from './ui.js';
 import {
-  filtrarPorPeriodo, gerarRelatorio, ajustarPeriodo, preencherDias, gerarCsv, nomeArquivoCsv,
+  filtrarPorPeriodo, gerarRelatorio, ajustarPeriodo, preencherDias, gerarCsv, nomeArquivoCsv, nomeArquivoLista,
 } from './relatorios.js';
 
 /* ---------- Estado: os dados que a aplicação está usando ---------- */
@@ -67,10 +67,15 @@ function falhouAoGravar(erro) {
  * Desenha a tela Atendimentos em quatro etapas:
  * filtra → ordena → corta a página → desenha.
  */
-function atualizarLista() {
+/** A lista inteira com a pesquisa, os filtros e a ordenação atuais (todas as páginas). */
+function listaFiltrada() {
   const filtrados = filtrarAtendimentos(estado.atendimentos, estado.filtros);
-  const ordenados = ordenarAtendimentos(filtrados, ORDENACOES[estado.ordenacao]);
-  const resultado = paginar(ordenados, estado.pagina, ITENS_POR_PAGINA);
+  return ordenarAtendimentos(filtrados, ORDENACOES[estado.ordenacao]);
+}
+
+function atualizarLista() {
+  const lista = listaFiltrada();
+  const resultado = paginar(lista, estado.pagina, ITENS_POR_PAGINA);
 
   // Se a página pedida não existia, paginar() corrigiu: guardamos a corrigida
   estado.pagina = resultado.pagina;
@@ -79,9 +84,10 @@ function atualizarLista() {
   renderizarLista(document.getElementById('lista-atendimentos'), resultado.itens, temFiltro);
   renderizarPaginacao(document.getElementById('paginacao'), resultado);
 
-  const total = filtrados.length;
+  const total = lista.length;
   document.getElementById('contagem').textContent =
     total === 1 ? '1 atendimento encontrado' : `${total} atendimentos encontrados`;
+  document.getElementById('lista-exportar').disabled = total === 0;
 }
 
 /** Desenha a tela Relatórios com os atendimentos abertos no período escolhido. */
@@ -641,21 +647,32 @@ document.getElementById('rel-clientes-todos').addEventListener('click', () => {
  * é o jeito de pedir ao navegador para salvá-lo.
  * O \uFEFF no começo avisa o Excel que o arquivo é UTF-8 (senão os acentos quebram).
  */
-function exportarCsv() {
-  const periodo = ajustarPeriodo(estado.periodo);
-  const doPeriodo = filtrarPorPeriodo(estado.atendimentos, periodo);
-  const arquivo = new Blob(['\uFEFF' + gerarCsv(doPeriodo)], { type: 'text/csv;charset=utf-8' });
+/** Faz o navegador baixar um texto como arquivo CSV. */
+function baixarCsv(texto, nomeArquivo) {
+  const arquivo = new Blob(['\uFEFF' + texto], { type: 'text/csv;charset=utf-8' });
 
   const link = document.createElement('a');
   link.href = URL.createObjectURL(arquivo);
-  link.download = nomeArquivoCsv(periodo);
+  link.download = nomeArquivo;
   link.click();
   URL.revokeObjectURL(link.href);
+}
 
+function exportarCsv() {
+  const periodo = ajustarPeriodo(estado.periodo);
+  const doPeriodo = filtrarPorPeriodo(estado.atendimentos, periodo);
+  baixarCsv(gerarCsv(doPeriodo), nomeArquivoCsv(periodo));
   mostrarAviso(`Planilha com ${doPeriodo.length} atendimento(s) gerada.`);
 }
 
 document.getElementById('rel-exportar').addEventListener('click', exportarCsv);
+
+// Lista de atendimentos: exporta o que a pesquisa e os filtros mostram, na ordem da tela
+document.getElementById('lista-exportar').addEventListener('click', () => {
+  const lista = listaFiltrada();
+  baixarCsv(gerarCsv(lista, new Date(), { ordenar: false }), nomeArquivoLista());
+  mostrarAviso(`Planilha com ${lista.length} atendimento(s) gerada.`);
+});
 
 // Imprimir: o CSS de impressão (@media print) esconde o menu e os botões
 document.getElementById('rel-imprimir').addEventListener('click', () => window.print());

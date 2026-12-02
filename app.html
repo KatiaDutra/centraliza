@@ -202,7 +202,11 @@
           <section class="bloco" aria-labelledby="contagem">
             <div class="bloco__cabecalho">
               <h3 class="bloco__titulo" id="contagem" aria-live="polite">Atendimentos</h3>
-              <a class="botao botao--primario" href="#novo">Novo atendimento</a>
+              <div class="bloco__acoes">
+                <!-- Exporta todos os atendimentos da pesquisa e dos filtros atuais, em todas as páginas -->
+                <button type="button" class="botao botao--secundario" id="lista-exportar">Exportar CSV</button>
+                <a class="botao botao--primario" href="#novo">Novo atendimento</a>
+              </div>
             </div>
 
             <!-- O JavaScript desenha aqui a tabela com todos os atendimentos -->

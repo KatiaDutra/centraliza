@@ -103,6 +103,7 @@ Cada pessoa vê só o que precisa para trabalhar (privilégio mínimo). Quem gar
 - Pesquisa pelo nome do cliente (sem diferenciar acentos e maiúsculas) ou pelo número, com atualização enquanto se digita.
 - Filtros por departamento e status, combináveis com a pesquisa, e botão para limpar tudo.
 - Ordenação por data, prioridade ou status, e paginação de 10 em 10.
+- Exportação em CSV do que a pesquisa e os filtros mostram, em todas as páginas e na mesma ordem da tela.
 
 **Acompanhamento**
 
@@ -237,7 +238,6 @@ centraliza/
 - Compras e estoque de insumos, com baixa pela ficha técnica de cada produto vendido.
 - Lucro e indicadores do negócio em painéis de BI.
 - Consumir a [BrasilAPI](https://brasilapi.com.br/docs#tag/Feriados-Nacionais) para descontar feriados e calcular o tempo de espera em dias úteis.
-- Exportar a lista filtrada em CSV.
 
 ## Autora
 
