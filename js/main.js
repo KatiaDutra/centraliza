@@ -12,7 +12,7 @@ import { formatarTelefone, formatarDataHora } from './utils.js';
 import { carregarTema, salvarTema } from './storage.js';
 import {
   validarAtendimento, calcularIndicadores, obterRecentes,
-  filtrarAtendimentos, ordenarAtendimentos, paginar, alterarStatus,
+  filtrarAtendimentos, ordenarAtendimentos, paginar, alterarStatus, editarAtendimento,
 } from './atendimentos.js';
 import {
   renderizarIndicadores, renderizarRecentes, renderizarLista, renderizarPaginacao,
@@ -34,6 +34,7 @@ const estado = {
   todosClientes: false, // tabela "Por cliente" mostrando todos ou só os principais
   podeExcluir: true, // na conta da loja, só o admin exclui atendimentos
   autor: AUTOR_DEMONSTRACAO, // quem está usando: vai no histórico de cada mudança de status
+  editando: null, // id do atendimento aberto no formulário para edição, ou null
 };
 
 /* ---------- Dados ----------
@@ -131,6 +132,7 @@ const ROTAS = {
   atendimentos: 'Atendimentos',
   novo: 'Novo atendimento',
   relatorios: 'Relatórios',
+  editar: 'Editar atendimento', // usa o mesmo formulário da tela "novo"
 };
 
 const titulo = document.querySelector('.topo__titulo');
@@ -146,8 +148,18 @@ function rotaAtual() {
 function mostrarTela() {
   const rota = rotaAtual();
 
+  // #editar só faz sentido vindo do botão "Editar dados" (por exemplo, não depois de recarregar)
+  if (rota === 'editar' && !estado.editando) {
+    window.location.replace('#atendimentos');
+    return;
+  }
+
+  // Saiu da edição por qualquer caminho (menu, voltar do navegador): o formulário volta a ser de cadastro
+  if (rota !== 'editar') sairDaEdicao();
+
+  const telaDaRota = rota === 'editar' ? 'novo' : rota;
   telas.forEach((tela) => {
-    tela.hidden = tela.dataset.tela !== rota;
+    tela.hidden = tela.dataset.tela !== telaDaRota;
   });
 
   linksMenu.forEach((link) => {
@@ -163,6 +175,7 @@ function mostrarTela() {
   window.scrollTo(0, 0);
 
   if (rota === 'novo') atualizarDataPrevista();
+  if (rota === 'editar') campos.cliente.focus();
 }
 
 window.addEventListener('hashchange', () => {
@@ -170,7 +183,8 @@ window.addEventListener('hashchange', () => {
   if (destino && !ROTAS[destino]) return;
 
   mostrarTela();
-  conteudo.focus({ preventScroll: true });
+  // Na edição, o foco fica no primeiro campo (mostrarTela já colocou)
+  if (rotaAtual() !== 'editar') conteudo.focus({ preventScroll: true });
 });
 
 /* ---------- Pesquisa, filtros, ordenação e paginação ---------- */
@@ -341,6 +355,12 @@ document.addEventListener('click', (evento) => {
   if (botao) abrirDetalhes(Number(botao.dataset.id));
 });
 
+// Botão "Editar dados", dentro dos detalhes
+document.addEventListener('click', (evento) => {
+  const botao = evento.target.closest('[data-acao="editar"]');
+  if (botao) iniciarEdicao(Number(botao.dataset.id));
+});
+
 // Botão "Excluir atendimento", dentro dos detalhes
 document.addEventListener('click', (evento) => {
   const botao = evento.target.closest('[data-acao="excluir"]');
@@ -379,6 +399,102 @@ function atualizarDataPrevista() {
   document.getElementById('data-prevista').textContent = formatarDataHora(new Date().toISOString());
 }
 
+/**
+ * Valida o formulário. Na edição de um atendimento do Freguês,
+ * o telefone pode continuar vazio.
+ */
+function validarFormulario(valores) {
+  const editado = estado.editando ? buscarAtendimento(estado.editando) : null;
+  return validarAtendimento(valores, { telefoneOpcional: editado?.origem === 'fregues' });
+}
+
+/* ---------- Edição: o mesmo formulário, preenchido com um atendimento ----------
+   Reaproveita a máscara, os contadores, a validação e as mensagens de erro do cadastro. */
+
+const textosCadastro = {
+  intro: document.getElementById('intro-formulario').textContent,
+  limpar: document.getElementById('botao-limpar').textContent,
+  salvar: document.getElementById('botao-salvar').textContent,
+};
+
+function iniciarEdicao(id) {
+  const atendimento = buscarAtendimento(id);
+  if (!atendimento) return;
+
+  estado.editando = id;
+  estado.detalhesAbertos = null;
+  if (modalDetalhes.open) modalDetalhes.close();
+
+  // Preenche os campos com os dados atuais
+  campos.cliente.value = atendimento.cliente;
+  campos.telefone.value = atendimento.telefone ?? '';
+  campos.departamento.value = atendimento.departamento;
+  campos.departamento.disabled = true;
+  campos.prioridade.value = atendimento.prioridade;
+  campos.assunto.value = atendimento.assunto;
+  campos.descricao.value = atendimento.descricao;
+  atualizarContadores();
+  delete formulario.dataset.tentouEnviar;
+  mostrarErrosFormulario(formulario, {});
+
+  // Textos do modo edição
+  document.getElementById('intro-formulario').textContent = 'Corrija os dados do atendimento. O status muda pela lista ou pelos detalhes.';
+  document.getElementById('dica-departamento').hidden = false;
+  document.getElementById('info-novo').hidden = true;
+  const info = document.getElementById('info-edicao');
+  info.hidden = false;
+  info.textContent = `Atendimento #${id}, aberto em ${formatarDataHora(atendimento.dataAbertura)}. As alterações ficam registradas no histórico.`;
+  document.getElementById('botao-limpar').textContent = 'Cancelar';
+  document.getElementById('botao-salvar').textContent = 'Salvar alterações';
+
+  window.location.hash = '#editar';
+}
+
+/** Volta o formulário ao modo cadastro. Não faz nada se não estiver editando. */
+function sairDaEdicao() {
+  if (!estado.editando) return;
+  estado.editando = null; // antes do reset, para o evento "reset" não achar que é um cancelamento
+
+  campos.departamento.disabled = false;
+  document.getElementById('intro-formulario').textContent = textosCadastro.intro;
+  document.getElementById('dica-departamento').hidden = true;
+  document.getElementById('info-novo').hidden = false;
+  document.getElementById('info-edicao').hidden = true;
+  document.getElementById('botao-limpar').textContent = textosCadastro.limpar;
+  document.getElementById('botao-salvar').textContent = textosCadastro.salvar;
+  formulario.reset();
+}
+
+/** Grava a edição e volta para a lista. */
+async function salvarEdicao(valores, botaoSalvar) {
+  const id = estado.editando;
+  const atual = buscarAtendimento(id);
+
+  if (!atual) {
+    mostrarAviso(`O atendimento #${id} não existe mais. Ele pode ter sido excluído por outra pessoa.`, 'erro');
+    window.location.hash = '#atendimentos';
+    return;
+  }
+
+  const atualizado = editarAtendimento(atual, valores, new Date(), estado.autor);
+  if (!atualizado) {
+    mostrarAviso('Nenhum dado foi alterado.', 'aviso');
+    window.location.hash = '#atendimentos';
+    return;
+  }
+
+  if (botaoSalvar) botaoSalvar.disabled = true;
+  try {
+    await dados.salvar(atualizado);
+    mostrarAviso(`Atendimento #${id} atualizado.`);
+    window.location.hash = '#atendimentos';
+  } catch (erro) {
+    falhouAoGravar(erro);
+  } finally {
+    if (botaoSalvar) botaoSalvar.disabled = false;
+  }
+}
+
 /** Coloca o cursor no primeiro campo com erro. */
 function focarPrimeiroErro(erros) {
   const ordem = ['cliente', 'telefone', 'departamento', 'prioridade', 'assunto', 'descricao'];
@@ -403,7 +519,7 @@ formulario.addEventListener('input', () => {
 
   // Depois da primeira tentativa de envio, o erro some assim que o campo é corrigido
   if (formulario.dataset.tentouEnviar) {
-    mostrarErrosFormulario(formulario, validarAtendimento(lerFormulario()));
+    mostrarErrosFormulario(formulario, validarFormulario(lerFormulario()));
   }
 });
 
@@ -411,14 +527,19 @@ formulario.addEventListener('submit', async (evento) => {
   evento.preventDefault(); // impede o navegador de recarregar a página
 
   const valores = lerFormulario();
-  const erros = validarAtendimento(valores);
+  const erros = validarFormulario(valores);
   mostrarErrosFormulario(formulario, erros);
 
   // Tem erro: marca a tentativa, leva ao campo e avisa
   if (Object.keys(erros).length > 0) {
     formulario.dataset.tentouEnviar = 'true';
     focarPrimeiroErro(erros);
-    mostrarAviso('Corrija os campos destacados para registrar o atendimento.', 'erro');
+    mostrarAviso(`Corrija os campos destacados para ${estado.editando ? 'salvar as alterações' : 'registrar o atendimento'}.`, 'erro');
+    return;
+  }
+
+  if (estado.editando) {
+    await salvarEdicao(valores, evento.submitter);
     return;
   }
 
@@ -438,7 +559,14 @@ formulario.addEventListener('submit', async (evento) => {
 });
 
 // Botão "Limpar campos" (e o reset depois de salvar)
-formulario.addEventListener('reset', () => {
+formulario.addEventListener('reset', (evento) => {
+  // Na edição, o mesmo botão é "Cancelar": não apaga nada, só volta para a lista
+  if (estado.editando) {
+    evento.preventDefault();
+    window.location.hash = '#atendimentos';
+    return;
+  }
+
   delete formulario.dataset.tentouEnviar;
   mostrarErrosFormulario(formulario, {});
 

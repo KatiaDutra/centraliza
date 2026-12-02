@@ -213,9 +213,12 @@ export function renderizarDetalhes(container, atendimento) {
   const espera = dias === null ? 'Encerrado' : descreverEspera(dias);
 
   // Histórico do mais novo para o mais antigo
+  // Registros de status mostram o selo; os de edição, o que foi corrigido
   const historico = [...atendimento.historico].reverse().map((registro) => `
-    <li class="status--${registro.status}">
-      ${seloStatus(registro.status)}
+    <li class="${registro.tipo === 'edicao' ? 'linha-tempo__edicao' : `status--${registro.status}`}">
+      ${registro.tipo === 'edicao'
+        ? `<span class="linha-tempo__texto">Editado: ${escaparHtml(registro.campos.join(', '))}</span>`
+        : seloStatus(registro.status)}
       <time datetime="${registro.data}">${formatarDataHora(registro.data)}</time>
       ${registro.por ? `<span class="linha-tempo__por">por ${escaparHtml(registro.por.nome)}</span>` : ''}
     </li>
@@ -258,11 +261,14 @@ export function renderizarDetalhes(container, atendimento) {
     </div>
 
     <section class="detalhes__secao">
-      <h3 class="detalhes__subtitulo">Histórico de status</h3>
+      <h3 class="detalhes__subtitulo">Histórico</h3>
       <ol class="linha-tempo">${historico}</ol>
     </section>
 
     <footer class="detalhes__rodape">
+      <button type="button" class="botao botao--secundario" data-acao="editar" data-id="${atendimento.id}">
+        Editar dados
+      </button>
       <button type="button" class="botao botao--perigo-contorno" data-acao="excluir" data-id="${atendimento.id}">
         Excluir atendimento
       </button>

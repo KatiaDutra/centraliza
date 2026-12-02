@@ -216,7 +216,7 @@
         <!-- ========== TELA 3: NOVO ATENDIMENTO ========== -->
         <section class="tela" data-tela="novo">
           <h2 class="visualmente-oculto">Novo atendimento</h2>
-          <p class="tela__intro">Registre a solicitação do cliente. Todos os campos são obrigatórios.</p>
+          <p class="tela__intro" id="intro-formulario">Registre a solicitação do cliente. Todos os campos são obrigatórios.</p>
 
           <!-- novalidate: a validação será feita pelo JavaScript, com mensagens próprias -->
           <form id="form-atendimento" class="bloco formulario" novalidate>
@@ -245,6 +245,7 @@
                   <option value="Financeiro">Financeiro</option>
                   <option value="Entregas">Entregas</option>
                 </select>
+                <p class="campo__dica" id="dica-departamento" hidden>O departamento não muda depois de registrado.</p>
                 <p class="campo__erro" id="erro-departamento"></p>
               </div>
 
@@ -284,14 +285,17 @@
 
             </div>
 
-            <p class="formulario__data">
+            <p class="formulario__data" id="info-novo">
               A data de abertura é registrada automaticamente ao salvar:
               <strong id="data-prevista"></strong>
             </p>
 
+            <!-- Só na edição: qual atendimento está sendo corrigido -->
+            <p class="formulario__data" id="info-edicao" hidden></p>
+
             <div class="formulario__acoes">
-              <button type="reset" class="botao botao--secundario">Limpar campos</button>
-              <button type="submit" class="botao botao--primario">Registrar atendimento</button>
+              <button type="reset" class="botao botao--secundario" id="botao-limpar">Limpar campos</button>
+              <button type="submit" class="botao botao--primario" id="botao-salvar">Registrar atendimento</button>
             </div>
           </form>
         </section>

@@ -15,7 +15,11 @@ import { apenasDigitos, formatarTelefone, normalizarTexto, diasDesde } from './u
  * Devolve um objeto com uma mensagem por campo com problema.
  * Objeto vazio ({}) significa que está tudo certo.
  */
-export function validarAtendimento(dados) {
+/**
+ * opcoes.telefoneOpcional: na edição de um atendimento que veio do Freguês,
+ * o telefone pode ficar vazio (o Freguês não guarda o telefone do cliente).
+ */
+export function validarAtendimento(dados, { telefoneOpcional = false } = {}) {
   const erros = {};
   const nome = dados.cliente.trim();
   const telefone = apenasDigitos(dados.telefone);
@@ -29,7 +33,7 @@ export function validarAtendimento(dados) {
   }
 
   if (!telefone) {
-    erros.telefone = 'Informe o telefone do cliente.';
+    if (!telefoneOpcional) erros.telefone = 'Informe o telefone do cliente.';
   } else if (telefone.length < 10 || telefone.length > 11) {
     erros.telefone = 'Digite o telefone com DDD, por exemplo (11) 98765-4321.';
   }
@@ -109,6 +113,49 @@ export function alterarStatus(atendimento, novoStatus, agora = new Date(), por =
     status: novoStatus, // ...e substitui estes
     ultimaAtualizacao: dataAtual,
     historico: [...atendimento.historico, registroHistorico(novoStatus, dataAtual, por)],
+  };
+}
+
+/* ---------- Edição ---------- */
+
+// Campos que podem ser corrigidos depois de registrados, com o nome que aparece no histórico.
+// O departamento fica de fora: as regras do Firestore não deixam mudar,
+// porque ele decide quem da equipe pode ver o atendimento.
+const CAMPOS_EDITAVEIS = {
+  cliente: 'nome do cliente',
+  telefone: 'telefone',
+  prioridade: 'prioridade',
+  assunto: 'assunto',
+  descricao: 'descrição',
+};
+
+/**
+ * Devolve uma CÓPIA do atendimento com os dados corrigidos e um registro
+ * de edição no histórico, dizendo quem mudou e o quê.
+ * Se nada mudou, devolve null.
+ * O registro de edição não tem "status": os relatórios só olham os registros de status.
+ */
+export function editarAtendimento(atendimento, dados, agora = new Date(), por = null) {
+  const novos = {
+    cliente: dados.cliente.trim(),
+    telefone: formatarTelefone(dados.telefone),
+    prioridade: dados.prioridade,
+    assunto: dados.assunto.trim(),
+    descricao: dados.descricao.trim(),
+  };
+
+  const mudaram = Object.keys(CAMPOS_EDITAVEIS).filter((campo) => novos[campo] !== (atendimento[campo] ?? ''));
+  if (mudaram.length === 0) return null;
+
+  const data = agora.toISOString();
+  const registro = { tipo: 'edicao', data, campos: mudaram.map((campo) => CAMPOS_EDITAVEIS[campo]) };
+  if (por) registro.por = { uid: por.uid, nome: por.nome };
+
+  return {
+    ...atendimento,
+    ...novos,
+    ultimaAtualizacao: data,
+    historico: [...atendimento.historico, registro],
   };
 }
 

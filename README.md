@@ -111,6 +111,7 @@ Cada pessoa vê só o que precisa para trabalhar (privilégio mínimo). Quem gar
 - Detalhes em modal, com o histórico de status em linha do tempo, mostrando quem fez cada mudança.
 - Tempo de espera dos atendimentos não encerrados, com destaque a partir de 5 dias.
 - Botão para conversar com o cliente no WhatsApp, com mensagem pronta.
+- Edição dos dados de um atendimento já registrado (nome, telefone, prioridade, assunto e descrição), a partir dos detalhes. Usa o mesmo formulário do cadastro, com a mesma validação, e cada edição fica no histórico com o que mudou e quem mudou. O departamento não muda, porque decide quem da equipe vê o atendimento.
 - Exclusão de atendimentos registrados por engano, a partir dos detalhes e com confirmação. O número excluído não é reaproveitado.
 
 **Relatórios**
@@ -236,7 +237,6 @@ centraliza/
 - Compras e estoque de insumos, com baixa pela ficha técnica de cada produto vendido.
 - Lucro e indicadores do negócio em painéis de BI.
 - Consumir a [BrasilAPI](https://brasilapi.com.br/docs#tag/Feriados-Nacionais) para descontar feriados e calcular o tempo de espera em dias úteis.
-- Editar os dados de um atendimento já cadastrado.
 - Exportar a lista filtrada em CSV.
 
 ## Autora
