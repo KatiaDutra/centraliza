@@ -31,21 +31,52 @@
   text-decoration: none;
 }
 
-/* Os três links lado a lado; se não couberem, rolam para o lado */
+/*
+ * Celular: os links em grade de duas colunas, como botões.
+ * Antes ficavam numa linha que rolava para o lado, e o último item
+ * ("Relatórios") sumia da tela sem ninguém perceber que dava para arrastar.
+ */
 .menu {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
+  display: grid;
+  /* duas colunas; um item sozinho (como no menu do Freguês) ocupa a linha toda */
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 6px;
+}
+
+/* Os botões de uma mesma linha ficam com a mesma altura */
+.menu li {
+  display: grid;
 }
 
 .menu a {
-  display: block;
-  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px; /* espaço da setinha ↗ dos links do Freguês */
+  padding: 10px 8px;
   border-radius: var(--raio-pequeno);
+  background: rgb(255 255 255 / 0.06);
   color: var(--sidebar-texto);
   font-weight: 600;
+  text-align: center;
   text-decoration: none;
-  white-space: nowrap;
+}
+
+/* Tela um pouco maior: cabem todos numa linha */
+@media (min-width: 600px) {
+  .menu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .menu a {
+    display: block;
+    padding: 10px 12px;
+    background: transparent;
+    white-space: nowrap;
+  }
 }
 
 .menu a:hover {
@@ -143,7 +174,11 @@ main:focus {
 
   .menu {
     flex-direction: column;
-    overflow: visible;
+    flex-wrap: nowrap;
+  }
+
+  .menu a {
+    text-align: left;
   }
 
   .sidebar__slogan {
