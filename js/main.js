@@ -5,7 +5,9 @@
    e o desenho em ui.js.
    ========================================================== */
 
-import { STATUS, QUANTIDADE_RECENTES, LIMITES, ORDENACOES, ITENS_POR_PAGINA, FREGUES_URL } from './config.js';
+import {
+  STATUS, QUANTIDADE_RECENTES, LIMITES, ORDENACOES, ITENS_POR_PAGINA, FREGUES_URL, AUTOR_DEMONSTRACAO,
+} from './config.js';
 import { formatarTelefone, formatarDataHora } from './utils.js';
 import { carregarTema, salvarTema } from './storage.js';
 import {
@@ -31,6 +33,7 @@ const estado = {
   periodo: { inicio: '', fim: '' }, // datas do relatório, no formato "2026-11-05"
   todosClientes: false, // tabela "Por cliente" mostrando todos ou só os principais
   podeExcluir: true, // na conta da loja, só o admin exclui atendimentos
+  autor: AUTOR_DEMONSTRACAO, // quem está usando: vai no histórico de cada mudança de status
 };
 
 /* ---------- Dados ----------
@@ -257,7 +260,7 @@ async function mudarStatus(id, novoStatus) {
 
   // Grava a cópia atualizada; a tela se redesenha quando os dados avisam a mudança
   try {
-    await dados.salvar(alterarStatus(atual, novoStatus));
+    await dados.salvar(alterarStatus(atual, novoStatus, new Date(), estado.autor));
     mostrarAviso(`Atendimento #${id} agora está como "${STATUS[novoStatus].rotulo}".`);
   } catch (erro) {
     falhouAoGravar(erro);
@@ -589,7 +592,7 @@ async function iniciar() {
 
   if (EM_DEMONSTRACAO) {
     const { criarDadosLocais } = await import('./dados-local.js');
-    dados = criarDadosLocais();
+    dados = criarDadosLocais(AUTOR_DEMONSTRACAO);
     prepararDemonstracao();
   } else {
     // Os módulos do Firebase só são baixados fora da demonstração
@@ -598,7 +601,8 @@ async function iniciar() {
     if (!acesso) return; // sem acesso: a página já foi redirecionada
 
     const { criarDadosFirebase } = await import('./dados-firebase.js');
-    dados = criarDadosFirebase(acesso.admin ? null : acesso.departamentos);
+    estado.autor = acesso.autor;
+    dados = criarDadosFirebase(acesso.admin ? null : acesso.departamentos, acesso.autor);
     prepararConta(acesso);
 
     // A ponte lê pedidos e avaliações do Freguês, que só o admin pode ver

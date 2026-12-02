@@ -23,8 +23,8 @@ import {
   collection, query, where, onSnapshot,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { db } from './firebase.js';
-import { LOJA_ID, LIMITES, STATUS } from './config.js';
-import { alterarStatus } from './atendimentos.js';
+import { LOJA_ID, LIMITES, STATUS, AUTOR_FREGUES } from './config.js';
+import { alterarStatus, registroHistorico } from './atendimentos.js';
 import { formatarMoeda } from './utils.js';
 
 const NOTA_MAXIMA_PARA_ATENDIMENTO = 2;
@@ -59,7 +59,7 @@ export function atendimentoDeNaoPago(pedido, numero) {
     status: 'aberto',
     dataAbertura: data,
     ultimaAtualizacao: data,
-    historico: [{ status: 'aberto', data }],
+    historico: [registroHistorico('aberto', data, AUTOR_FREGUES)],
     origem: 'fregues',
     referencia: { tipo: 'nao-pago', pedidoId: pedido.id, numero: numeroCurto },
   };
@@ -82,7 +82,7 @@ export function atendimentoDeAvaliacao(avaliacao, numero) {
     status: 'aberto',
     dataAbertura: data,
     ultimaAtualizacao: data,
-    historico: [{ status: 'aberto', data }],
+    historico: [registroHistorico('aberto', data, AUTOR_FREGUES)],
     origem: 'fregues',
     referencia: { tipo: 'avaliacao', pedidoId: avaliacao.id, numero: numeroCurto },
   };
@@ -129,7 +129,7 @@ export function iniciarPonte(dados, avisar) {
     for (const atendimento of resolvidos) {
       emAndamento.add(atendimento.documento);
       try {
-        await dados.salvar(alterarStatus(atendimento, 'resolvido'));
+        await dados.salvar(alterarStatus(atendimento, 'resolvido', new Date(), AUTOR_FREGUES));
         avisar(`Atendimento #${atendimento.id} resolvido: o pagamento do pedido #${atendimento.referencia.numero} foi confirmado no Freguês.`);
       } catch (erro) {
         console.error(erro);

@@ -403,6 +403,26 @@
               </div>
             </section>
 
+            <!-- Por atendente: quem abriu e quem resolveu, pelo histórico de status -->
+            <section class="bloco relatorios__largo" aria-labelledby="titulo-rel-atendente">
+              <h3 class="bloco__titulo" id="titulo-rel-atendente">Por atendente</h3>
+              <p class="bloco__nota">Quem registrou e quem resolveu os atendimentos abertos no período. "Clientes" conta os clientes diferentes que cada pessoa atendeu.</p>
+              <div class="tabela-rolagem">
+                <table class="tabela-relatorio">
+                  <thead>
+                    <tr>
+                      <th scope="col">Atendente</th>
+                      <th scope="col">Abriu</th>
+                      <th scope="col">Resolveu</th>
+                      <th scope="col">Tempo médio até resolver</th>
+                      <th scope="col">Clientes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rel-atendente"></tbody>
+                </table>
+              </div>
+            </section>
+
             <!-- Por cliente: agrupado pelo telefone, quem abriu mais atendimentos primeiro -->
             <section class="bloco relatorios__largo" aria-labelledby="titulo-rel-cliente">
               <h3 class="bloco__titulo" id="titulo-rel-cliente">Por cliente</h3>
@@ -416,6 +436,7 @@
                       <th scope="col">Pendentes</th>
                       <th scope="col">Resolvidos</th>
                       <th scope="col">Último</th>
+                      <th scope="col" class="tabela-relatorio__texto">Atendido por</th>
                     </tr>
                   </thead>
                   <tbody id="rel-cliente"></tbody>

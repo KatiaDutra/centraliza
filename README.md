@@ -108,7 +108,7 @@ Cada pessoa vê só o que precisa para trabalhar (privilégio mínimo). Quem gar
 
 - Mudança de status direto na lista ou nos detalhes, entre Aberto, Em andamento, Aguardando cliente, Resolvido e Cancelado.
 - Confirmação antes de cancelar um atendimento.
-- Detalhes em modal, com o histórico de status em linha do tempo.
+- Detalhes em modal, com o histórico de status em linha do tempo, mostrando quem fez cada mudança.
 - Tempo de espera dos atendimentos não encerrados, com destaque a partir de 5 dias.
 - Botão para conversar com o cliente no WhatsApp, com mensagem pronta.
 - Exclusão de atendimentos registrados por engano, a partir dos detalhes e com confirmação. O número excluído não é reaproveitado.
@@ -118,7 +118,8 @@ Cada pessoa vê só o que precisa para trabalhar (privilégio mínimo). Quem gar
 - Filtro por período pela data de abertura, que atualiza o relatório ao escolher as datas, sem botão de aplicar. Os dois campos vazios mostram todo o período.
 - Resumo do período: atendimentos abertos, resolvidos, taxa de resolução e tempo médio até resolver (calculado pelo histórico de status).
 - Tabelas por status, por departamento e por faixa de tempo em espera dos atendimentos pendentes.
-- Por cliente: quantas vezes cada cliente abriu atendimento no período, agrupando pelo telefone (e não pelo nome digitado), com os 10 que mais abriram e a opção de ver todos.
+- Por atendente: quem registrou e quem resolveu os atendimentos do período, o tempo médio até resolver de cada pessoa e quantos clientes diferentes ela atendeu.
+- Por cliente: quantas vezes cada cliente abriu atendimento no período, agrupando pelo telefone (e não pelo nome digitado), e quem da equipe o atendeu. Mostra os 10 que mais abriram, com a opção de ver todos.
 - Gráfico de barras por dia, desenhado em SVG sem biblioteca, com abertos e resolvidos, e a tabela com os mesmos números para leitores de tela.
 - Exportação em CSV, uma linha por atendimento do período, pronta para abrir no Excel em português ou no Power BI.
 - Versão para impressão, que também serve para salvar em PDF.

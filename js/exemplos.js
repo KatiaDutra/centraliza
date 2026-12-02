@@ -4,6 +4,9 @@
  * As datas são calculadas a partir do dia atual.
  */
 
+import { AUTOR_FREGUES } from './config.js';
+import { registroHistorico } from './atendimentos.js';
+
 const EXEMPLOS = [
   {
     cliente: 'Carlos Pereira', telefone: '(21) 99812-3344', departamento: 'Financeiro', prioridade: 'media',
@@ -109,6 +112,24 @@ const EXEMPLOS = [
 
 const MINUTOS = 60 * 1000;
 
+/*
+ * Equipe de exemplo, para o relatório por atendente não começar vazio.
+ * Quem abre vai se alternando (é quem estava no balcão),
+ * e as mudanças de status são feitas por quem cuida de cada departamento.
+ */
+const EQUIPE_EXEMPLO = [
+  { uid: 'exemplo-bruna', nome: 'Bruna' },
+  { uid: 'exemplo-diego', nome: 'Diego' },
+  { uid: 'exemplo-marcos', nome: 'Marcos' },
+];
+
+const RESPONSAVEL_EXEMPLO = {
+  Vendas: EQUIPE_EXEMPLO[0],
+  Suporte: EQUIPE_EXEMPLO[1],
+  Entregas: EQUIPE_EXEMPLO[1],
+  Financeiro: EQUIPE_EXEMPLO[2],
+};
+
 export function gerarAtendimentosExemplo(agora = new Date()) {
   return EXEMPLOS.map((exemplo, indice) => {
     let abertura = new Date(agora);
@@ -121,10 +142,12 @@ export function gerarAtendimentosExemplo(agora = new Date()) {
     }
 
     const intervalo = (agora - abertura) / (exemplo.historico.length + 1);
-    const historico = exemplo.historico.map((status, posicao) => ({
+    const abriu = exemplo.origem === 'fregues' ? AUTOR_FREGUES : EQUIPE_EXEMPLO[indice % EQUIPE_EXEMPLO.length];
+    const historico = exemplo.historico.map((status, posicao) => registroHistorico(
       status,
-      data: new Date(abertura.getTime() + posicao * intervalo).toISOString(),
-    }));
+      new Date(abertura.getTime() + posicao * intervalo).toISOString(),
+      posicao === 0 ? abriu : RESPONSAVEL_EXEMPLO[exemplo.departamento],
+    ));
     const ultimo = historico[historico.length - 1];
 
     return {

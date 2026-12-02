@@ -78,3 +78,11 @@ export const DEPARTAMENTOS_DO_PAPEL = {
 };
 
 export const PAPEIS_DA_GESTAO = ['admin', ...Object.keys(DEPARTAMENTOS_DO_PAPEL)];
+
+/*
+ * Quem fez cada mudança fica gravado no histórico do atendimento, como { uid, nome }.
+ * Estes dois não são pessoas da equipe: a demonstração e a ponte com o Freguês.
+ */
+export const AUTOR_DEMONSTRACAO = { uid: 'demonstracao', nome: 'Você (demonstração)' };
+export const AUTOR_FREGUES = { uid: 'fregues', nome: 'Freguês (automático)' };
+

@@ -4,7 +4,7 @@
    Nada aqui mexe na tela, então dá para testar no console.
    ========================================================== */
 
-import { STATUS, ORDEM_STATUS, PRIORIDADES, DEPARTAMENTOS, DIAS_PARA_ALERTA } from './config.js';
+import { STATUS, ORDEM_STATUS, PRIORIDADES, DEPARTAMENTOS, DIAS_PARA_ALERTA, AUTOR_FREGUES } from './config.js';
 import { chaveDia, apenasDigitos, normalizarTexto } from './utils.js';
 import { diasEmEspera } from './atendimentos.js';
 
@@ -32,8 +32,38 @@ export function filtrarPorPeriodo(atendimentos, periodo) {
  */
 export function dataResolucao(atendimento) {
   if (atendimento.status !== 'resolvido') return null;
-  const registro = [...atendimento.historico].reverse().find((item) => item.status === 'resolvido');
-  return registro ? registro.data : atendimento.ultimaAtualizacao;
+  return registroResolucao(atendimento)?.data ?? atendimento.ultimaAtualizacao;
+}
+
+/** O registro do histórico em que o atendimento foi resolvido (a última vez). */
+function registroResolucao(atendimento) {
+  if (atendimento.status !== 'resolvido') return null;
+  return [...atendimento.historico].reverse().find((item) => item.status === 'resolvido') ?? null;
+}
+
+/* ---------- Quem atendeu ----------
+   Cada registro do histórico pode ter "por": { uid, nome } de quem fez a mudança.
+   Atendimentos de antes desse registro existir não têm, e aparecem como "Sem registro". */
+
+const SEM_REGISTRO = { uid: '', nome: 'Sem registro' };
+
+/** Quem registrou o atendimento: o autor do primeiro registro do histórico. */
+export function quemAbriu(atendimento) {
+  return atendimento.historico[0]?.por ?? null;
+}
+
+/** Quem marcou como resolvido (a última vez). Não resolvido devolve null. */
+export function quemResolveu(atendimento) {
+  return registroResolucao(atendimento)?.por ?? null;
+}
+
+/** Pessoas da equipe que mexeram no atendimento (sem a ponte automática do Freguês). */
+function pessoasNoHistorico(atendimento) {
+  const pessoas = new Map();
+  for (const registro of atendimento.historico) {
+    if (registro.por && registro.por.uid !== AUTOR_FREGUES.uid) pessoas.set(registro.por.uid, registro.por.nome);
+  }
+  return pessoas;
 }
 
 /** Média, em milissegundos, entre a abertura e a resolução. Sem resolvidos, devolve null. */
@@ -115,6 +145,7 @@ export function gerarRelatorio(atendimentos, periodo = {}, agora = new Date()) {
   const porDia = [...dias.values()].sort((a, b) => a.dia.localeCompare(b.dia));
 
   const porCliente = agruparPorCliente(atendimentos);
+  const porAtendente = agruparPorAtendente(atendimentos);
 
   return {
     total,
@@ -126,6 +157,7 @@ export function gerarRelatorio(atendimentos, periodo = {}, agora = new Date()) {
     porDepartamento,
     porDia,
     porCliente,
+    porAtendente,
   };
 }
 
@@ -155,7 +187,7 @@ export function agruparPorCliente(atendimentos) {
     const chave = chaveCliente(atendimento);
 
     if (!clientes.has(chave)) {
-      clientes.set(chave, { chave, total: 0, pendentes: 0, resolvidos: 0 });
+      clientes.set(chave, { chave, total: 0, pendentes: 0, resolvidos: 0, equipe: new Map() });
     }
 
     const cliente = clientes.get(chave);
@@ -165,11 +197,75 @@ export function agruparPorCliente(atendimentos) {
     cliente.total += 1;
     if (!STATUS[atendimento.status].final) cliente.pendentes += 1;
     if (atendimento.status === 'resolvido') cliente.resolvidos += 1;
+
+    // Quem da equipe atendeu este cliente, e em quantos atendimentos
+    for (const [uid, nome] of pessoasNoHistorico(atendimento)) {
+      const pessoa = cliente.equipe.get(uid) ?? { nome, vezes: 0 };
+      pessoa.nome = nome;
+      pessoa.vezes += 1;
+      cliente.equipe.set(uid, pessoa);
+    }
   }
 
-  return [...clientes.values()].sort((a, b) =>
-    b.total - a.total || b.ultimo.localeCompare(a.ultimo)
-  );
+  return [...clientes.values()]
+    .map(({ equipe, ...cliente }) => ({
+      ...cliente,
+      // nomes de quem mais atendeu este cliente para quem menos
+      atendidoPor: [...equipe.values()].sort((a, b) => b.vezes - a.vezes).map((pessoa) => pessoa.nome),
+    }))
+    .sort((a, b) => b.total - a.total || b.ultimo.localeCompare(a.ultimo));
+}
+
+/**
+ * Por atendente: quantos atendimentos do período cada pessoa abriu e resolveu,
+ * o tempo médio até resolver dos que ela resolveu e quantos clientes diferentes atendeu.
+ * Quem resolveu mais vem primeiro; "Sem registro" vai para o fim.
+ */
+export function agruparPorAtendente(atendimentos) {
+  const pessoas = new Map();
+
+  const da = (por) => {
+    const autor = por ?? SEM_REGISTRO;
+    if (!pessoas.has(autor.uid)) {
+      pessoas.set(autor.uid, {
+        uid: autor.uid, nome: autor.nome, abriu: 0, resolveu: 0,
+        resolvidos: [], clientes: new Set(),
+      });
+    }
+    const pessoa = pessoas.get(autor.uid);
+    pessoa.nome = autor.nome; // fica o nome mais recente, se a pessoa mudou de nome
+    return pessoa;
+  };
+
+  for (const atendimento of atendimentos) {
+    const abriu = da(quemAbriu(atendimento));
+    abriu.abriu += 1;
+
+    if (atendimento.status === 'resolvido') {
+      const resolveu = da(quemResolveu(atendimento));
+      resolveu.resolveu += 1;
+      resolveu.resolvidos.push(atendimento);
+    }
+
+    for (const uid of pessoasNoHistorico(atendimento).keys()) {
+      pessoas.get(uid)?.clientes.add(chaveCliente(atendimento));
+    }
+  }
+
+  return [...pessoas.values()]
+    .map(({ resolvidos, clientes, ...pessoa }) => ({
+      ...pessoa,
+      tempoMedio: tempoMedioAteResolver(resolvidos),
+      clientes: clientes.size,
+      automatico: pessoa.uid === AUTOR_FREGUES.uid,
+      semRegistro: pessoa.uid === SEM_REGISTRO.uid,
+    }))
+    .sort((a, b) =>
+      Number(a.semRegistro) - Number(b.semRegistro)
+      || b.resolveu - a.resolveu
+      || b.abriu - a.abriu
+      || a.nome.localeCompare(b.nome, 'pt-BR')
+    );
 }
 
 /* ---------- Gráfico por dia ---------- */
@@ -230,7 +326,7 @@ function celula(valor) {
 export function gerarCsv(atendimentos, agora = new Date()) {
   const cabecalho = [
     'Número', 'Cliente', 'Telefone', 'Departamento', 'Prioridade', 'Status',
-    'Assunto', 'Abertura', 'Resolução', 'Horas até resolver', 'Dias em espera',
+    'Assunto', 'Abertura', 'Aberto por', 'Resolução', 'Resolvido por', 'Horas até resolver', 'Dias em espera',
   ];
 
   const ordenados = [...atendimentos].sort((a, b) => a.dataAbertura.localeCompare(b.dataAbertura));
@@ -251,7 +347,9 @@ export function gerarCsv(atendimentos, agora = new Date()) {
       STATUS[atendimento.status].rotulo,
       atendimento.assunto,
       dataHoraCsv(atendimento.dataAbertura),
+      quemAbriu(atendimento)?.nome ?? '',
       dataHoraCsv(resolvidoEm),
+      quemResolveu(atendimento)?.nome ?? '',
       horas,
       espera ?? '',
     ].map(celula).join(';');

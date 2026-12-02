@@ -14,7 +14,8 @@ import {
 import { gerarAtendimentosExemplo } from './exemplos.js';
 import { criarAtendimento, filtrarRegistrosValidos, removerAtendimento } from './atendimentos.js';
 
-export function criarDadosLocais() {
+/** autor: quem aparece no histórico. Na demonstração, "Você (demonstração)". */
+export function criarDadosLocais(autor = null) {
   let lista = [];
   let aoMudar = () => {};
   let avisar = () => {};
@@ -55,7 +56,7 @@ export function criarDadosLocais() {
     /** Cria um atendimento a partir do formulário e devolve o número dele. */
     async criar(dados) {
       const id = reservarProximoId(lista);
-      lista = [...lista, criarAtendimento(dados, id)];
+      lista = [...lista, criarAtendimento(dados, id, new Date(), autor)];
       persistir();
       return id;
     },

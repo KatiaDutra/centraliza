@@ -51,10 +51,11 @@ function paraOBanco(atendimento) {
 
 /**
  * departamentos: os que a pessoa logada pode ver (acesso.js), ou null para o admin, que vê todos.
+ * autor: { uid, nome } de quem está logado, gravado no histórico de cada atendimento criado.
  * Quem não é admin consulta um departamento de cada vez: as regras do Firebase
  * recusam qualquer consulta que poderia trazer atendimentos de outro departamento.
  */
-export function criarDadosFirebase(departamentos = null) {
+export function criarDadosFirebase(departamentos = null, autor = null) {
   const consultas = departamentos
     ? departamentos.map((departamento) => query(colecao, where('departamento', '==', departamento)))
     : [colecao];
@@ -88,7 +89,7 @@ export function criarDadosFirebase(departamentos = null) {
     },
 
     async criar(dados) {
-      return gravarComNumero(null, (numero) => criarAtendimento(dados, numero));
+      return gravarComNumero(null, (numero) => criarAtendimento(dados, numero, new Date(), autor));
     },
 
     /**

@@ -58,10 +58,19 @@ export function validarAtendimento(dados) {
 }
 
 /**
+ * Um registro do histórico: o status, quando mudou e quem mudou.
+ * "por" é { uid, nome } de quem estava logado. Registros antigos não têm.
+ */
+export function registroHistorico(status, data, por = null) {
+  return por ? { status, data, por: { uid: por.uid, nome: por.nome } } : { status, data };
+}
+
+/**
  * Monta um atendimento novo a partir dos dados do formulário.
  * Todo atendimento começa como "aberto", com a data de agora.
+ * "por" é quem registrou: vai no primeiro registro do histórico.
  */
-export function criarAtendimento(dados, id, agora = new Date()) {
+export function criarAtendimento(dados, id, agora = new Date(), por = null) {
   const dataAtual = agora.toISOString();
 
   return {
@@ -75,7 +84,7 @@ export function criarAtendimento(dados, id, agora = new Date()) {
     status: 'aberto',
     dataAbertura: dataAtual,
     ultimaAtualizacao: dataAtual,
-    historico: [{ status: 'aberto', data: dataAtual }],
+    historico: [registroHistorico('aberto', dataAtual, por)],
     origem: 'manual', // registrado pela equipe; os do Freguês têm origem 'fregues'
     referencia: null, // nos do Freguês: { tipo, pedidoId, numero }
   };
@@ -85,10 +94,10 @@ export function criarAtendimento(dados, id, agora = new Date()) {
 
 /**
  * Devolve uma CÓPIA do atendimento com o novo status,
- * a data da alteração e um registro a mais no histórico.
+ * a data da alteração e um registro a mais no histórico (com quem alterou).
  * O original não é alterado.
  */
-export function alterarStatus(atendimento, novoStatus, agora = new Date()) {
+export function alterarStatus(atendimento, novoStatus, agora = new Date(), por = null) {
   if (!STATUS[novoStatus]) {
     throw new Error(`Status desconhecido: ${novoStatus}`);
   }
@@ -99,7 +108,7 @@ export function alterarStatus(atendimento, novoStatus, agora = new Date()) {
     ...atendimento, // copia todos os campos...
     status: novoStatus, // ...e substitui estes
     ultimaAtualizacao: dataAtual,
-    historico: [...atendimento.historico, { status: novoStatus, data: dataAtual }],
+    historico: [...atendimento.historico, registroHistorico(novoStatus, dataAtual, por)],
   };
 }
 

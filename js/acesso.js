@@ -35,9 +35,24 @@ export function sair() {
   return signOut(auth);
 }
 
-export async function buscarPapeis(uid) {
+/** O documento equipe/{uid}: os papéis e o nome da pessoa (o nome pode faltar). */
+export async function buscarEquipe(uid) {
   const documento = await getDoc(doc(db, 'equipe', uid));
-  return documento.exists() ? documento.data().papeis ?? [] : [];
+  if (!documento.exists()) return { papeis: [], nome: '' };
+  const { papeis = [], nome = '' } = documento.data();
+  return { papeis, nome };
+}
+
+export async function buscarPapeis(uid) {
+  return (await buscarEquipe(uid)).papeis;
+}
+
+/**
+ * Nome que aparece no histórico e nos relatórios.
+ * Usa o "nome" do documento da equipe; sem ele, a parte do e-mail antes do @.
+ */
+export function nomeDeExibicao(nome, email) {
+  return nome?.trim() || (email ?? '').split('@')[0] || 'Sem nome';
 }
 
 /** Espera o Firebase dizer se há alguém logado. Devolve o usuário ou null. */
@@ -79,8 +94,9 @@ export async function exigirAcessoAGestao() {
   }
 
   let papeis = [];
+  let nome = '';
   try {
-    papeis = await buscarPapeis(usuario.uid);
+    ({ papeis, nome } = await buscarEquipe(usuario.uid));
   } catch (erro) {
     console.error(erro);
   }
@@ -89,5 +105,11 @@ export async function exigirAcessoAGestao() {
     window.location.replace('entrar.html?aviso=sem-acesso');
     return null;
   }
-  return { usuario, papeis, departamentos: departamentosPermitidos(papeis), admin: papeis.includes('admin') };
+  return {
+    usuario,
+    papeis,
+    departamentos: departamentosPermitidos(papeis),
+    admin: papeis.includes('admin'),
+    autor: { uid: usuario.uid, nome: nomeDeExibicao(nome, usuario.email) },
+  };
 }

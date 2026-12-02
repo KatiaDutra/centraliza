@@ -217,6 +217,7 @@ export function renderizarDetalhes(container, atendimento) {
     <li class="status--${registro.status}">
       ${seloStatus(registro.status)}
       <time datetime="${registro.data}">${formatarDataHora(registro.data)}</time>
+      ${registro.por ? `<span class="linha-tempo__por">por ${escaparHtml(registro.por.nome)}</span>` : ''}
     </li>
   `).join('');
 
@@ -434,6 +435,7 @@ export function renderizarRelatorio(relatorio, periodo, { todosClientes = false 
         <td>${textoDuracao(linha.tempoMedio)}</td>
       </tr>`).join('');
 
+  renderizarPorAtendente(relatorio.porAtendente);
   renderizarPorCliente(relatorio.porCliente, todosClientes);
   renderizarGrafico(relatorio.diasDoGrafico);
   document.getElementById('rel-exportar').disabled = vazio;
@@ -459,7 +461,7 @@ function renderizarPorCliente(clientes, todos) {
   if (quantidade === 0) {
     nota.textContent = '';
     botao.hidden = true;
-    corpo.innerHTML = linhaVazia(5);
+    corpo.innerHTML = linhaVazia(6);
     return;
   }
 
@@ -485,7 +487,30 @@ function renderizarPorCliente(clientes, todos) {
       <td>${cliente.pendentes}</td>
       <td>${cliente.resolvidos}</td>
       <td><time datetime="${cliente.ultimo}">${formatarData(cliente.ultimo)}</time></td>
+      <td class="tabela-relatorio__texto">${cliente.atendidoPor.length ? cliente.atendidoPor.map(escaparHtml).join(', ') : '–'}</td>
     </tr>`).join('');
+}
+
+/** Tabela "Por atendente". A ponte do Freguês e os registros antigos aparecem em cinza, no fim. */
+function renderizarPorAtendente(pessoas) {
+  const corpo = document.getElementById('rel-atendente');
+
+  if (pessoas.length === 0) {
+    corpo.innerHTML = linhaVazia(5);
+    return;
+  }
+
+  corpo.innerHTML = pessoas.map((pessoa) => {
+    const secundaria = pessoa.automatico || pessoa.semRegistro;
+    return `
+    <tr class="${secundaria ? 'linha--secundaria' : ''}">
+      <th scope="row">${escaparHtml(pessoa.nome)}</th>
+      <td>${pessoa.abriu}</td>
+      <td>${pessoa.resolveu}</td>
+      <td>${textoDuracao(pessoa.tempoMedio)}</td>
+      <td>${secundaria ? '–' : pessoa.clientes}</td>
+    </tr>`;
+  }).join('');
 }
 
 /* ---------- Gráfico por dia (SVG desenhado à mão) ---------- */

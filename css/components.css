@@ -1461,3 +1461,28 @@ g:hover > .grafico__alvo {
 .sem-exclusao [data-acao="excluir"] {
   display: none;
 }
+
+/* Por atendente: ponte automática do Freguês e registros antigos, mais apagados */
+.tabela-relatorio .linha--secundaria th,
+.tabela-relatorio .linha--secundaria td {
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+/* "Atendido por": lista de nomes, à esquerda e quebrando linha */
+.tabela-relatorio td.tabela-relatorio__texto {
+  text-align: left;
+  white-space: normal;
+  min-width: 140px;
+}
+
+.tabela-relatorio thead th.tabela-relatorio__texto {
+  text-align: left;
+}
+
+/* Linha do tempo dos detalhes: quem fez a mudança */
+.linha-tempo__por {
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
