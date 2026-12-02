@@ -21,6 +21,7 @@ import {
 import {
   filtrarPorPeriodo, gerarRelatorio, ajustarPeriodo, preencherDias, gerarCsv, nomeArquivoCsv, nomeArquivoLista,
 } from './relatorios.js';
+import { carregarFeriados } from './feriados.js';
 
 /* ---------- Estado: os dados que a aplicação está usando ---------- */
 
@@ -53,6 +54,21 @@ function receberAtendimentos(lista) {
   estado.atendimentos = lista;
   atualizarTela();
   avisarPonte(lista);
+  garantirFeriados(lista);
+}
+
+/**
+ * O tempo de espera é em dias úteis: busca os feriados de cada ano que aparece
+ * nos atendimentos. Quando chegam, a tela se redesenha com os números certos.
+ */
+function garantirFeriados(lista) {
+  const anoAtual = new Date().getFullYear();
+  const anos = new Set([anoAtual]);
+  for (const atendimento of lista) anos.add(new Date(atendimento.dataAbertura).getFullYear());
+
+  carregarFeriados([...anos]).then((mudou) => {
+    if (mudou) atualizarTela();
+  });
 }
 
 /** Avisa a falha ao gravar, sem travar a tela. */

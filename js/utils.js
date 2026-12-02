@@ -41,17 +41,33 @@ export function normalizarTexto(texto) {
     .trim();
 }
 
-/** Quantos dias completos se passaram desde a data informada. */
-export function diasDesde(dataIso, agora = new Date()) {
-  const diferenca = agora.getTime() - new Date(dataIso).getTime();
-  return Math.max(0, Math.floor(diferenca / MILISSEGUNDOS_POR_DIA));
+/**
+ * Quantos dias úteis passaram desde a data (sem contar o próprio dia da abertura).
+ * Com só o domingo sem expediente: aberto na sexta e hoje é segunda, 2 dias úteis (sábado e segunda).
+ * semExpediente: dias da semana que não contam (0 = domingo).
+ * feriados: conjunto de datas "2026-12-25".
+ */
+export function diasUteisDesde(dataIso, agora = new Date(), { semExpediente = [0], feriados = new Set() } = {}) {
+  const dia = new Date(dataIso);
+  dia.setHours(12, 0, 0, 0); // meio-dia: evita surpresas na troca do horário de verão
+  const hoje = new Date(agora);
+  hoje.setHours(12, 0, 0, 0);
+
+  let uteis = 0;
+  while (true) {
+    dia.setDate(dia.getDate() + 1);
+    if (dia > hoje) break;
+    const chave = `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`;
+    if (!semExpediente.includes(dia.getDay()) && !feriados.has(chave)) uteis += 1;
+  }
+  return uteis;
 }
 
-/** 0 → "Aberto hoje", 1 → "Em espera há 1 dia", 5 → "Em espera há 5 dias" */
+/** 0 → "Aberto hoje", 1 → "Em espera há 1 dia útil", 5 → "Em espera há 5 dias úteis" */
 export function descreverEspera(dias) {
   if (dias === 0) return 'Aberto hoje';
-  if (dias === 1) return 'Em espera há 1 dia';
-  return `Em espera há ${dias} dias`;
+  if (dias === 1) return 'Em espera há 1 dia útil';
+  return `Em espera há ${dias} dias úteis`;
 }
 
 /** Tira tudo o que não for número: "(11) 98765-4321" vira "11987654321" */

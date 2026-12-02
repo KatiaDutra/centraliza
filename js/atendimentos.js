@@ -5,8 +5,9 @@
    testar cada uma no console do navegador.
    ========================================================== */
 
-import { STATUS, ORDEM_STATUS, PRIORIDADES, DEPARTAMENTOS, LIMITES } from './config.js';
-import { apenasDigitos, formatarTelefone, normalizarTexto, diasDesde } from './utils.js';
+import { STATUS, ORDEM_STATUS, PRIORIDADES, DEPARTAMENTOS, LIMITES, DIAS_SEM_EXPEDIENTE } from './config.js';
+import { feriadosConhecidos } from './feriados.js';
+import { apenasDigitos, formatarTelefone, normalizarTexto, diasUteisDesde } from './utils.js';
 
 /* ---------- Validação e criação ---------- */
 
@@ -159,10 +160,13 @@ export function editarAtendimento(atendimento, dados, agora = new Date(), por = 
   };
 }
 
-/** Dias em espera de um atendimento ainda não encerrado. Encerrado devolve null. */
-export function diasEmEspera(atendimento, agora = new Date()) {
+/**
+ * Dias ÚTEIS em espera de um atendimento ainda não encerrado. Encerrado devolve null.
+ * Fins de semana (DIAS_SEM_EXPEDIENTE) e feriados nacionais não contam.
+ */
+export function diasEmEspera(atendimento, agora = new Date(), feriados = feriadosConhecidos()) {
   if (STATUS[atendimento.status].final) return null;
-  return diasDesde(atendimento.dataAbertura, agora);
+  return diasUteisDesde(atendimento.dataAbertura, agora, { semExpediente: DIAS_SEM_EXPEDIENTE, feriados });
 }
 
 /* ---------- Exclusão ---------- */

@@ -100,9 +100,9 @@ export function gerarRelatorio(atendimentos, periodo = {}, agora = new Date()) {
 
   // Tempo em espera: só os que ainda não foram encerrados
   const espera = [
-    { rotulo: 'Menos de 1 dia', quantidade: 0, alerta: false },
-    { rotulo: `1 a ${DIAS_PARA_ALERTA - 1} dias`, quantidade: 0, alerta: false },
-    { rotulo: `${DIAS_PARA_ALERTA} dias ou mais`, quantidade: 0, alerta: true },
+    { rotulo: 'Menos de 1 dia útil', quantidade: 0, alerta: false },
+    { rotulo: `1 a ${DIAS_PARA_ALERTA - 1} dias úteis`, quantidade: 0, alerta: false },
+    { rotulo: `${DIAS_PARA_ALERTA} dias úteis ou mais`, quantidade: 0, alerta: true },
   ];
 
   for (const atendimento of atendimentos) {
@@ -330,7 +330,7 @@ function celula(valor) {
 export function gerarCsv(atendimentos, agora = new Date(), { ordenar = true } = {}) {
   const cabecalho = [
     'Número', 'Cliente', 'Telefone', 'Departamento', 'Prioridade', 'Status',
-    'Assunto', 'Abertura', 'Aberto por', 'Resolução', 'Resolvido por', 'Horas até resolver', 'Dias em espera',
+    'Assunto', 'Abertura', 'Aberto por', 'Resolução', 'Resolvido por', 'Horas até resolver', 'Dias úteis em espera',
   ];
 
   const ordenados = ordenar

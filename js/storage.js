@@ -116,3 +116,25 @@ export function salvarTema(tema) {
     // Sem localStorage, o tema vale só até fechar a página
   }
 }
+
+/* ---------- Feriados ----------
+   Guardados por ano ("centraliza:feriados:2026" → ["2026-01-01", ...]),
+   para não consultar a BrasilAPI de novo a cada visita. */
+
+export function carregarFeriadosSalvos(ano) {
+  try {
+    const lista = JSON.parse(localStorage.getItem(`centraliza:feriados:${ano}`));
+    return Array.isArray(lista) ? lista : null;
+  } catch (erro) {
+    return null;
+  }
+}
+
+export function salvarFeriados(ano, datas) {
+  try {
+    localStorage.setItem(`centraliza:feriados:${ano}`, JSON.stringify(datas));
+  } catch (erro) {
+    // Sem localStorage, os feriados são consultados de novo na próxima visita
+  }
+}
+

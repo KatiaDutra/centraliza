@@ -42,8 +42,16 @@ export const ORDENACOES = {
 
 export const ITENS_POR_PAGINA = 10;
 
-// A partir de quantos dias em espera o atendimento ganha destaque na lista
+// A partir de quantos dias ÚTEIS em espera o atendimento ganha destaque na lista
 export const DIAS_PARA_ALERTA = 5;
+
+// Dias da semana sem expediente, que não contam no tempo de espera (0 = domingo, 6 = sábado).
+// Delivery abre aos sábados, então só o domingo fica de fora.
+// Uma loja que fecha às segundas, por exemplo, usaria [0, 1].
+export const DIAS_SEM_EXPEDIENTE = [0];
+
+// Feriados nacionais (BrasilAPI). Sem conexão, usa os feriados de data fixa.
+export const URL_FERIADOS = 'https://brasilapi.com.br/api/feriados/v1/';
 
 // Quantos clientes a tabela "Por cliente" mostra antes do botão "Ver todos"
 export const CLIENTES_NO_RELATORIO = 10;

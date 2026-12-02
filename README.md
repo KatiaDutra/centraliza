@@ -110,7 +110,7 @@ Cada pessoa vê só o que precisa para trabalhar (privilégio mínimo). Quem gar
 - Mudança de status direto na lista ou nos detalhes, entre Aberto, Em andamento, Aguardando cliente, Resolvido e Cancelado.
 - Confirmação antes de cancelar um atendimento.
 - Detalhes em modal, com o histórico de status em linha do tempo, mostrando quem fez cada mudança.
-- Tempo de espera dos atendimentos não encerrados, com destaque a partir de 5 dias.
+- Tempo de espera dos atendimentos não encerrados em dias úteis, sem domingos e feriados nacionais (da [BrasilAPI](https://brasilapi.com.br/docs#tag/Feriados-Nacionais), guardados no navegador por ano), com destaque a partir de 5 dias úteis. Sem conexão com a API, valem os feriados de data fixa.
 - Botão para conversar com o cliente no WhatsApp, com mensagem pronta.
 - Edição dos dados de um atendimento já registrado (nome, telefone, prioridade, assunto e descrição), a partir dos detalhes. Usa o mesmo formulário do cadastro, com a mesma validação, e cada edição fica no histórico com o que mudou e quem mudou. O departamento não muda, porque decide quem da equipe vê o atendimento.
 - Exclusão de atendimentos registrados por engano, a partir dos detalhes e com confirmação. O número excluído não é reaproveitado.
@@ -146,6 +146,7 @@ Cada pessoa vê só o que precisa para trabalhar (privilégio mínimo). Quem gar
 - CSS3 com variáveis, Grid e Flexbox
 - JavaScript com ES Modules
 - Firebase (Authentication e Firestore), no plano gratuito
+- [BrasilAPI](https://brasilapi.com.br/docs#tag/Feriados-Nacionais) para os feriados nacionais, com `fetch`
 - `localStorage` para a demonstração e para lembrar o tema
 - Fonte [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans)
 
@@ -200,7 +201,7 @@ centraliza/
 │   ├── atendimentos.js   Regras: validar, criar, excluir, filtrar, ordenar, paginar, mudar status
 │   ├── relatorios.js     Contas dos relatórios: período, agrupamentos, tempo até resolver e CSV
 │   ├── ui.js             Funções que desenham a interface
-│   ├── storage.js        Único arquivo que acessa o localStorage
+│   ├── storage.js        Único arquivo que acessa o localStorage (atendimentos, tema e feriados)
 │   ├── dados-local.js    Dados da demonstração, no navegador
 │   ├── dados-firebase.js Dados da conta da loja, no Firestore
 │   ├── firebase.js       Conexão com o Firebase (o mesmo projeto do Freguês)
@@ -208,6 +209,7 @@ centraliza/
 │   ├── entrar.js         Lógica da tela de entrada
 │   ├── landing.js        Painel ao vivo e cenas da página de apresentação
 │   ├── ponte-fregues.js  Não pagos e avaliações do Freguês viram atendimentos
+│   ├── feriados.js       Feriados nacionais da BrasilAPI, para o tempo de espera em dias úteis
 │   ├── config.js         Status, prioridades, departamentos e limites
 │   ├── utils.js          Datas, telefone e tratamento de texto
 │   └── exemplos.js       Atendimentos de exemplo do primeiro acesso
@@ -237,7 +239,6 @@ centraliza/
 - Contas a pagar e a receber, com as vendas do Freguês ([contrato de dados](https://github.com/KatiaDutra/fregues/blob/main/docs/contrato-de-dados.md)) entrando como receita.
 - Compras e estoque de insumos, com baixa pela ficha técnica de cada produto vendido.
 - Lucro e indicadores do negócio em painéis de BI.
-- Consumir a [BrasilAPI](https://brasilapi.com.br/docs#tag/Feriados-Nacionais) para descontar feriados e calcular o tempo de espera em dias úteis.
 
 ## Autora
 
