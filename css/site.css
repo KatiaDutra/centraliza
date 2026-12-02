@@ -1,6 +1,6 @@
 /* ==========================================================
    TELA DE ENTRADA (entrar.html)
-   No mesmo visual escuro da página de apresentação (landing.css),
+   No mesmo visual claro e colorido da página de apresentação (landing.css),
    para a pessoa sentir que continua no mesmo produto.
    ========================================================== */
 
@@ -28,13 +28,15 @@
   border-bottom: 1px solid var(--l-linha);
 }
 
-/* O mesmo brilho azul do topo da landing */
+/* As mesmas manchas de cor do topo da landing */
 .entrar__marca::before {
   content: "";
   position: absolute;
   inset: auto -30% -40% -20%;
   height: 90%;
-  background: radial-gradient(closest-side, rgb(37 99 235 / 0.3), transparent);
+  background:
+    radial-gradient(closest-side, rgb(255 201 60 / 0.5), transparent) 20% 40% / 60% 70% no-repeat,
+    radial-gradient(closest-side, rgb(110 231 200 / 0.45), transparent) 80% 70% / 55% 60% no-repeat;
   pointer-events: none;
 }
 
@@ -105,9 +107,9 @@
   width: min(100%, 420px);
   padding: clamp(24px, 4vw, 36px);
   border-radius: 22px;
-  border: 1px solid var(--l-linha);
-  background: linear-gradient(180deg, rgb(14 28 61 / 0.9), rgb(10 21 48 / 0.9));
-  box-shadow: 0 40px 80px rgb(0 0 0 / 0.4);
+  border: 2px solid var(--l-texto);
+  background: var(--l-painel);
+  box-shadow: 10px 10px 0 var(--l-texto);
 }
 
 .entrar__formulario h1 {
@@ -144,9 +146,9 @@
 .entrar__aviso {
   padding: 10px 14px;
   border-radius: 12px;
-  background: rgb(248 113 113 / 0.12);
-  border: 1px solid rgb(248 113 113 / 0.5);
-  color: #FCA5A5;
+  background: #FFE4E0;
+  border: 1px solid #F3A79A;
+  color: #9F1D0B;
   font-weight: 600;
 }
 

@@ -66,7 +66,7 @@ Cada pessoa vê só o que precisa para trabalhar (privilégio mínimo). Quem gar
 
 | Topo, com o painel ao vivo | Cena da integração com o Freguês |
 |---|---|
-| ![Landing escura com o título e um painel de atendimentos chegando ao vivo](screenshots/landing-topo.png) | ![Cena em que um pedido não pago do Freguês entra na lista de atendimentos](screenshots/landing-cena-fregues.png) |
+| ![Página de apresentação clara e colorida, com o título e um painel de atendimentos chegando ao vivo](screenshots/landing-topo.png) | ![Cena em que um pedido não pago do Freguês entra na lista de atendimentos](screenshots/landing-cena-fregues.png) |
 
 **A aplicação**, logada como administrador:
 
@@ -190,7 +190,7 @@ centraliza/
 │   ├── base.css          Paleta, tema escuro, reset e acessibilidade
 │   ├── layout.css        Menu lateral, topo e responsividade geral
 │   ├── components.css    Botões, indicadores, tabela, formulário, modais e avisos
-│   ├── landing.css       Página de apresentação (sempre no tema escuro)
+│   ├── landing.css       Página de apresentação (visual claro e colorido próprio)
 │   └── site.css          Tela de entrada
 ├── js/
 │   ├── main.js           Estado da aplicação, navegação e eventos
